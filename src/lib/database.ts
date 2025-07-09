@@ -1,0 +1,229 @@
+import { supabase } from './supabase';
+import { localDbService } from './localDatabase';
+import { Workout, Exercise } from '../types';
+
+// Development mode toggle
+const isDevelopmentMode = process.env.NODE_ENV === 'development' && 
+  process.env.NEXT_PUBLIC_USE_LOCAL_DB === 'true';
+
+export class DatabaseService {
+  private currentUserId: string = 'user_1'; // For now, we'll use a static user ID
+
+  // Use local database in development mode if enabled
+  private get dbService(): DatabaseService | typeof localDbService {
+    return isDevelopmentMode ? localDbService : this;
+  }
+
+  // Workout operations
+  async getWorkouts(): Promise<Workout[]> {
+    if (isDevelopmentMode) {
+      return localDbService.getWorkouts();
+    }
+
+    try {
+      const { data: workouts, error } = await supabase
+        .from('workouts')
+        .select(`
+          *,
+          exercises (*)
+        `)
+        .eq('user_id', this.currentUserId)
+        .order('date', { ascending: false });
+
+      if (error) throw error;
+
+      return workouts.map(workout => ({
+        id: workout.id,
+        date: workout.date,
+        name: workout.name,
+        duration: workout.duration,
+        notes: workout.notes,
+        isCompleted: workout.is_completed,
+        exercises: workout.exercises.map((exercise: any) => ({
+          id: exercise.id,
+          name: exercise.name,
+          sets: exercise.sets,
+          reps: exercise.reps,
+          weight: exercise.weight,
+          notes: exercise.notes,
+          completedSets: exercise.completed_sets || Array(exercise.sets).fill(false)
+        }))
+      }));
+    } catch (error) {
+      console.error('Error fetching workouts:', error);
+      return [];
+    }
+  }
+
+  async saveWorkout(workout: Workout): Promise<boolean> {
+    if (isDevelopmentMode) {
+      return localDbService.saveWorkout(workout);
+    }
+
+    try {
+      // First, save or update the workout
+      const { data: savedWorkout, error: workoutError } = await supabase
+        .from('workouts')
+        .upsert({
+          id: workout.id,
+          user_id: this.currentUserId,
+          date: workout.date,
+          name: workout.name,
+          duration: workout.duration,
+          notes: workout.notes,
+          is_completed: workout.isCompleted || false,
+          updated_at: new Date().toISOString()
+        })
+        .select()
+        .single();
+
+      if (workoutError) throw workoutError;
+
+      // Delete existing exercises for this workout
+      const { error: deleteError } = await supabase
+        .from('exercises')
+        .delete()
+        .eq('workout_id', workout.id);
+
+      if (deleteError) throw deleteError;
+
+      // Insert new exercises
+      if (workout.exercises.length > 0) {
+        const { error: exerciseError } = await supabase
+          .from('exercises')
+          .insert(
+            workout.exercises.map(exercise => ({
+              id: exercise.id,
+              workout_id: workout.id,
+              name: exercise.name,
+              sets: exercise.sets,
+              reps: exercise.reps,
+              weight: exercise.weight,
+              notes: exercise.notes,
+              completed_sets: exercise.completedSets || Array(exercise.sets).fill(false)
+            }))
+          );
+
+        if (exerciseError) throw exerciseError;
+      }
+
+      return true;
+    } catch (error) {
+      console.error('Error saving workout:', error);
+      return false;
+    }
+  }
+
+  async deleteWorkout(workoutId: string): Promise<boolean> {
+    if (isDevelopmentMode) {
+      return localDbService.deleteWorkout(workoutId);
+    }
+
+    try {
+      // Delete exercises first (foreign key constraint)
+      const { error: exerciseError } = await supabase
+        .from('exercises')
+        .delete()
+        .eq('workout_id', workoutId);
+
+      if (exerciseError) throw exerciseError;
+
+      // Delete workout
+      const { error: workoutError } = await supabase
+        .from('workouts')
+        .delete()
+        .eq('id', workoutId)
+        .eq('user_id', this.currentUserId);
+
+      if (workoutError) throw workoutError;
+
+      return true;
+    } catch (error) {
+      console.error('Error deleting workout:', error);
+      return false;
+    }
+  }
+
+  async updateWorkoutProgress(workoutId: string, exercises: Exercise[]): Promise<boolean> {
+    if (isDevelopmentMode) {
+      return localDbService.updateWorkoutProgress(workoutId, exercises);
+    }
+
+    try {
+      // Update exercises with progress
+      for (const exercise of exercises) {
+        const { error } = await supabase
+          .from('exercises')
+          .update({
+            completed_sets: exercise.completedSets || Array(exercise.sets).fill(false)
+          })
+          .eq('id', exercise.id)
+          .eq('workout_id', workoutId);
+
+        if (error) throw error;
+      }
+
+      // Check if all exercises are completed
+      const allCompleted = exercises.every(exercise => 
+        exercise.completedSets?.every(Boolean) || false
+      );
+
+      // Update workout completion status
+      const { error: workoutError } = await supabase
+        .from('workouts')
+        .update({
+          is_completed: allCompleted,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', workoutId)
+        .eq('user_id', this.currentUserId);
+
+      if (workoutError) throw workoutError;
+
+      return true;
+    } catch (error) {
+      console.error('Error updating workout progress:', error);
+      return false;
+    }
+  }
+
+  // User operations
+  async createUser(email: string): Promise<boolean> {
+    if (isDevelopmentMode) {
+      return true; // Skip user creation in local mode
+    }
+
+    try {
+      const { error } = await supabase
+        .from('users')
+        .insert({
+          id: this.currentUserId,
+          email: email
+        });
+
+      if (error && error.code !== '23505') { // Ignore duplicate key error
+        throw error;
+      }
+
+      return true;
+    } catch (error) {
+      console.error('Error creating user:', error);
+      return false;
+    }
+  }
+
+  // Development utilities
+  async clearAllData(): Promise<void> {
+    if (isDevelopmentMode) {
+      await localDbService.clearAllData();
+    }
+  }
+
+  async seedMockData(): Promise<void> {
+    if (isDevelopmentMode) {
+      await localDbService.seedMockData();
+    }
+  }
+}
+
+export const dbService = new DatabaseService();

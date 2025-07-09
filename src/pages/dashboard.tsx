@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Geist } from "next/font/google";
 import { Exercise, Workout } from "../types";
+import { dbService } from "../lib/database";
 import Calendar from "../components/Calendar";
 import WorkoutForm from "../components/WorkoutForm";
 import WorkoutList from "../components/WorkoutList";
@@ -17,35 +18,57 @@ export default function Dashboard() {
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [editingWorkout, setEditingWorkout] = useState<Workout | null>(null);
   const [viewingWorkout, setViewingWorkout] = useState<Workout | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  // Load workouts from localStorage on component mount
+  // Load workouts from database on component mount
   useEffect(() => {
-    const savedWorkouts = localStorage.getItem('workouts');
-    if (savedWorkouts) {
-      setWorkouts(JSON.parse(savedWorkouts));
-    }
+    loadWorkouts();
   }, []);
 
-  // Save workouts to localStorage whenever workouts change
-  useEffect(() => {
-    localStorage.setItem('workouts', JSON.stringify(workouts));
-  }, [workouts]);
-
-  const handleSaveWorkout = (workout: Workout) => {
-    setWorkouts(prev => {
-      const existingIndex = prev.findIndex(w => w.id === workout.id);
-      if (existingIndex >= 0) {
-        const updated = [...prev];
-        updated[existingIndex] = workout;
-        return updated;
+  const loadWorkouts = async () => {
+    setIsLoading(true);
+    try {
+      const workoutsData = await dbService.getWorkouts();
+      setWorkouts(workoutsData);
+    } catch (error) {
+      console.error('Failed to load workouts:', error);
+      // Fallback to localStorage if database fails
+      const savedWorkouts = localStorage.getItem('workouts');
+      if (savedWorkouts) {
+        setWorkouts(JSON.parse(savedWorkouts));
       }
-      return [...prev, workout];
-    });
-    setEditingWorkout(null);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleDeleteWorkout = (id: string) => {
-    setWorkouts(prev => prev.filter(w => w.id !== id));
+  const handleSaveWorkout = async (workout: Workout) => {
+    try {
+      const success = await dbService.saveWorkout(workout);
+      if (success) {
+        await loadWorkouts(); // Refresh workouts from database
+        setEditingWorkout(null);
+      } else {
+        alert('Failed to save workout. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error saving workout:', error);
+      alert('Failed to save workout. Please try again.');
+    }
+  };
+
+  const handleDeleteWorkout = async (id: string) => {
+    try {
+      const success = await dbService.deleteWorkout(id);
+      if (success) {
+        await loadWorkouts(); // Refresh workouts from database
+      } else {
+        alert('Failed to delete workout. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error deleting workout:', error);
+      alert('Failed to delete workout. Please try again.');
+    }
   };
 
   const handleEditWorkout = (workout: Workout) => {
@@ -62,9 +85,19 @@ export default function Dashboard() {
     setViewingWorkout(workout);
   };
 
-  const handleWorkoutUpdate = (updatedWorkout: Workout) => {
-    setWorkouts(prev => prev.map(w => w.id === updatedWorkout.id ? updatedWorkout : w));
-    setViewingWorkout(updatedWorkout);
+  const handleWorkoutUpdate = async (updatedWorkout: Workout) => {
+    try {
+      const success = await dbService.updateWorkoutProgress(updatedWorkout.id, updatedWorkout.exercises);
+      if (success) {
+        await loadWorkouts(); // Refresh workouts from database
+        setViewingWorkout(updatedWorkout);
+      } else {
+        alert('Failed to update workout progress. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error updating workout:', error);
+      alert('Failed to update workout progress. Please try again.');
+    }
   };
 
   const handleWorkoutEdit = (workout: Workout) => {
@@ -142,33 +175,42 @@ export default function Dashboard() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {activeTab === 'calendar' && (
-          <Calendar
-            workouts={workouts}
-            onDateSelect={handleDateSelect}
-            onWorkoutView={handleWorkoutView}
-            onWorkoutSelect={handleEditWorkout}
-          />
-        )}
-        
-        {activeTab === 'workout' && (
-          <WorkoutForm
-            selectedDate={selectedDate}
-            editingWorkout={editingWorkout}
-            onSave={handleSaveWorkout}
-            onCancel={() => {
-              setEditingWorkout(null);
-              setSelectedDate(null);
-            }}
-          />
-        )}
-        
-        {activeTab === 'history' && (
-          <WorkoutList
-            workouts={workouts}
-            onEdit={handleEditWorkout}
-            onDelete={handleDeleteWorkout}
-          />
+        {isLoading ? (
+          <div className="flex items-center justify-center py-12">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+            <span className="ml-3 text-gray-400">Loading workouts...</span>
+          </div>
+        ) : (
+          <>
+            {activeTab === 'calendar' && (
+              <Calendar
+                workouts={workouts}
+                onDateSelect={handleDateSelect}
+                onWorkoutView={handleWorkoutView}
+                onWorkoutSelect={handleEditWorkout}
+              />
+            )}
+            
+            {activeTab === 'workout' && (
+              <WorkoutForm
+                selectedDate={selectedDate}
+                editingWorkout={editingWorkout}
+                onSave={handleSaveWorkout}
+                onCancel={() => {
+                  setEditingWorkout(null);
+                  setSelectedDate(null);
+                }}
+              />
+            )}
+            
+            {activeTab === 'history' && (
+              <WorkoutList
+                workouts={workouts}
+                onEdit={handleEditWorkout}
+                onDelete={handleDeleteWorkout}
+              />
+            )}
+          </>
         )}
         
         {viewingWorkout && (
