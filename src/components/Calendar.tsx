@@ -1,0 +1,322 @@
+import { useState } from "react";
+import { Workout } from "../types";
+
+interface CalendarProps {
+  workouts: Workout[];
+  onDateSelect: (date: string) => void;
+  onWorkoutView: (workout: Workout) => void;
+  onWorkoutSelect: (workout: Workout) => void;
+}
+
+export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWorkoutSelect }: CalendarProps) {
+  const [currentDate, setCurrentDate] = useState(new Date());
+  const [isMobileView, setIsMobileView] = useState(false);
+
+  // Check if we're on mobile (this will be handled by CSS classes)
+  // But we'll create separate render functions for mobile and desktop
+
+  const getDaysInMonth = (date: Date) => {
+    return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+  };
+
+  const getFirstDayOfMonth = (date: Date) => {
+    return new Date(date.getFullYear(), date.getMonth(), 1).getDay();
+  };
+
+  const formatDate = (year: number, month: number, day: number) => {
+    return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  };
+
+  const getWorkoutForDate = (date: string) => {
+    return workouts.find(w => w.date === date);
+  };
+
+  const navigateMonth = (direction: 'prev' | 'next') => {
+    setCurrentDate(prev => {
+      const newDate = new Date(prev);
+      newDate.setMonth(prev.getMonth() + (direction === 'next' ? 1 : -1));
+      return newDate;
+    });
+  };
+
+  const navigateWeek = (direction: 'prev' | 'next') => {
+    setCurrentDate(prev => {
+      const newDate = new Date(prev);
+      newDate.setDate(prev.getDate() + (direction === 'next' ? 7 : -7));
+      return newDate;
+    });
+  };
+
+  const getCurrentWeekDays = () => {
+    const today = new Date(currentDate);
+    const dayOfWeek = today.getDay(); // 0 = Sunday, 1 = Monday, etc.
+    const startOfWeek = new Date(today);
+    startOfWeek.setDate(today.getDate() - dayOfWeek);
+    
+    const weekDays = [];
+    for (let i = 0; i < 7; i++) {
+      const day = new Date(startOfWeek);
+      day.setDate(startOfWeek.getDate() + i);
+      weekDays.push(day);
+    }
+    
+    return weekDays;
+  };
+
+  const renderMobileWeekView = () => {
+    const weekDays = getCurrentWeekDays();
+    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    
+    return (
+      <div className="space-y-2">
+        {weekDays.map((day, index) => {
+          const dateString = formatDate(day.getFullYear(), day.getMonth(), day.getDate());
+          const workout = getWorkoutForDate(dateString);
+          const isToday = new Date().toDateString() === day.toDateString();
+          
+          return (
+            <div
+              key={index}
+              className={`p-4 border border-gray-700 rounded-lg cursor-pointer hover:bg-gray-700 transition-colors ${
+                isToday ? 'bg-blue-900 border-blue-500' : 'bg-gray-800'
+              }`}
+              onClick={() => onDateSelect(dateString)}
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-3">
+                  <div className="text-center">
+                    <div className={`text-xs font-medium ${isToday ? 'text-blue-300' : 'text-gray-400'}`}>
+                      {dayNames[index]}
+                    </div>
+                    <div className={`text-lg font-bold ${isToday ? 'text-blue-300' : 'text-white'}`}>
+                      {day.getDate()}
+                    </div>
+                  </div>
+                  
+                  {workout && (
+                    <div className="flex-1">
+                      <div
+                        className={`p-2 rounded-lg text-sm font-medium ${
+                          workout.isCompleted ? 'bg-green-600 text-white' : 'bg-orange-600 text-white'
+                        }`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onWorkoutView(workout);
+                        }}
+                      >
+                        <div className="font-semibold">{workout.name}</div>
+                        <div className="text-xs opacity-90">
+                          {workout.exercises.length} exercises
+                          {workout.isCompleted && ' ✓'}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+                
+                {workout && (
+                  <button
+                    className="text-xs text-gray-400 hover:text-white transition-colors px-2 py-1 rounded"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onWorkoutSelect(workout);
+                    }}
+                  >
+                    Edit
+                  </button>
+                )}
+              </div>
+              
+              {!workout && (
+                <div className="text-center text-gray-500 text-sm mt-2">
+                  Tap to add workout
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
+  const renderCalendar = () => {
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+    const daysInMonth = getDaysInMonth(currentDate);
+    const firstDay = getFirstDayOfMonth(currentDate);
+    
+    const days = [];
+    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+    // Day headers
+    for (let i = 0; i < dayNames.length; i++) {
+      days.push(
+        <div key={`header-${i}`} className="p-2 text-center text-gray-400 text-sm font-medium">
+          {dayNames[i]}
+        </div>
+      );
+    }
+
+    // Empty cells for days before the first day of the month
+    for (let i = 0; i < firstDay; i++) {
+      days.push(<div key={`empty-${i}`} className="p-2"></div>);
+    }
+
+    // Days of the month
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dateString = formatDate(year, month, day);
+      const workout = getWorkoutForDate(dateString);
+      const isToday = new Date().toDateString() === new Date(year, month, day).toDateString();
+
+      days.push(
+        <div
+          key={day}
+          className={`p-2 h-20 border border-gray-700 cursor-pointer hover:bg-gray-700 transition-colors ${
+            isToday ? 'bg-blue-900 border-blue-500' : ''
+          }`}
+          onClick={() => onDateSelect(dateString)}
+        >
+          <div className="flex flex-col h-full">
+            <span className={`text-sm ${isToday ? 'text-blue-300 font-bold' : 'text-white'}`}>
+              {day}
+            </span>
+            {workout && (
+              <div className="mt-1 flex-1 flex flex-col">
+                <div
+                  className={`p-1 text-white text-xs rounded cursor-pointer mb-1 ${
+                    workout.isCompleted ? 'bg-green-600 hover:bg-green-500' : 'bg-orange-600 hover:bg-orange-500'
+                  }`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onWorkoutView(workout);
+                  }}
+                >
+                  <div className="truncate">{workout.name}</div>
+                  <div className="text-xs opacity-75">
+                    {workout.exercises.length} exercises
+                    {workout.isCompleted && ' ✓'}
+                  </div>
+                </div>
+                <button
+                  className="text-xs text-gray-400 hover:text-white transition-colors"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onWorkoutSelect(workout);
+                  }}
+                >
+                  Edit
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    return days;
+  };
+
+  const monthNames = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+  ];
+
+  const getCurrentWeekRange = () => {
+    const weekDays = getCurrentWeekDays();
+    const startDay = weekDays[0].getDate();
+    const endDay = weekDays[6].getDate();
+    const startMonth = weekDays[0].getMonth();
+    const endMonth = weekDays[6].getMonth();
+    
+    if (startMonth === endMonth) {
+      return `${monthNames[startMonth]} ${startDay}-${endDay}`;
+    } else {
+      return `${monthNames[startMonth]} ${startDay} - ${monthNames[endMonth]} ${endDay}`;
+    }
+  };
+
+  return (
+    <div className="bg-gray-800 rounded-lg p-6">
+      {/* Desktop View */}
+      <div className="hidden md:block">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-2xl font-bold text-white">
+            {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
+          </h2>
+          <div className="flex space-x-2">
+            <button
+              onClick={() => navigateMonth('prev')}
+              className="p-2 rounded-md bg-gray-700 hover:bg-gray-600 transition-colors"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <button
+              onClick={() => navigateMonth('next')}
+              className="p-2 rounded-md bg-gray-700 hover:bg-gray-600 transition-colors"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-7 gap-1">
+          {renderCalendar()}
+        </div>
+      </div>
+
+      {/* Mobile View */}
+      <div className="md:hidden">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-xl font-bold text-white">
+            {getCurrentWeekRange()} {currentDate.getFullYear()}
+          </h2>
+          <div className="flex space-x-2">
+            <button
+              onClick={() => navigateWeek('prev')}
+              className="p-2 rounded-md bg-gray-700 hover:bg-gray-600 transition-colors"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <button
+              onClick={() => navigateWeek('next')}
+              className="p-2 rounded-md bg-gray-700 hover:bg-gray-600 transition-colors"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        {renderMobileWeekView()}
+      </div>
+
+      <div className="mt-4 text-sm text-gray-400">
+        <div className="flex items-center space-x-4">
+          <div className="flex items-center">
+            <div className="w-3 h-3 bg-green-600 rounded mr-2"></div>
+            Workout completed
+          </div>
+          <div className="flex items-center">
+            <div className="w-3 h-3 bg-orange-600 rounded mr-2"></div>
+            Workout scheduled
+          </div>
+          <div className="flex items-center">
+            <div className="w-3 h-3 bg-blue-600 rounded mr-2"></div>
+            Today
+          </div>
+        </div>
+        <div className="mt-2 text-xs text-gray-500">
+          <span className="hidden md:inline">Click a workout to view progress • Click "Edit" to modify • Click empty date to create new workout</span>
+          <span className="md:hidden">Tap workout to view progress • Tap "Edit" to modify • Tap empty day to create workout</span>
+        </div>
+      </div>
+    </div>
+  );
+}

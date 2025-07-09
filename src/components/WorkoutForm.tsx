@@ -1,0 +1,270 @@
+import { useState, useEffect } from "react";
+import { Workout, Exercise } from "../types";
+
+interface WorkoutFormProps {
+  selectedDate: string | null;
+  editingWorkout: Workout | null;
+  onSave: (workout: Workout) => void;
+  onCancel: () => void;
+}
+
+export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCancel }: WorkoutFormProps) {
+  const [workoutName, setWorkoutName] = useState('');
+  const [exercises, setExercises] = useState<Exercise[]>([]);
+  const [notes, setNotes] = useState('');
+  const [duration, setDuration] = useState('');
+
+  useEffect(() => {
+    if (editingWorkout) {
+      setWorkoutName(editingWorkout.name);
+      setExercises(editingWorkout.exercises);
+      setNotes(editingWorkout.notes || '');
+      setDuration(editingWorkout.duration?.toString() || '');
+    } else {
+      setWorkoutName('');
+      setExercises([]);
+      setNotes('');
+      setDuration('');
+    }
+  }, [editingWorkout]);
+
+  const addExercise = () => {
+    const newExercise: Exercise = {
+      id: Date.now().toString(),
+      name: '',
+      sets: 1,
+      reps: 1,
+      weight: undefined,
+      notes: '',
+      completedSets: [false] // Initialize with one uncompleted set
+    };
+    setExercises([...exercises, newExercise]);
+  };
+
+  const updateExercise = (id: string, updates: Partial<Exercise>) => {
+    setExercises(exercises.map(exercise => {
+      if (exercise.id === id) {
+        const updatedExercise = { ...exercise, ...updates };
+        
+        // If sets number changed, update completedSets array
+        if (updates.sets !== undefined && updates.sets !== exercise.sets) {
+          updatedExercise.completedSets = Array(updates.sets).fill(false);
+        }
+        
+        return updatedExercise;
+      }
+      return exercise;
+    }));
+  };
+
+  const removeExercise = (id: string) => {
+    setExercises(exercises.filter(exercise => exercise.id !== id));
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!workoutName || exercises.length === 0) {
+      alert('Please add a workout name and at least one exercise');
+      return;
+    }
+
+    const workout: Workout = {
+      id: editingWorkout?.id || Date.now().toString(),
+      date: selectedDate || new Date().toISOString().split('T')[0],
+      name: workoutName,
+      exercises: exercises.filter(ex => ex.name.trim() !== '').map(ex => ({
+        ...ex,
+        completedSets: ex.completedSets || Array(ex.sets).fill(false)
+      })),
+      duration: duration ? parseInt(duration) : undefined,
+      notes: notes || undefined,
+      isCompleted: false
+    };
+
+    onSave(workout);
+    
+    // Reset form
+    setWorkoutName('');
+    setExercises([]);
+    setNotes('');
+    setDuration('');
+  };
+
+  const currentDate = selectedDate || new Date().toISOString().split('T')[0];
+
+  return (
+    <div className="bg-gray-800 rounded-lg p-6">
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-2xl font-bold text-white">
+          {editingWorkout ? 'Edit Workout' : 'New Workout'}
+        </h2>
+        <div className="text-gray-400">
+          {new Date(currentDate).toLocaleDateString()}
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div>
+          <label className="block text-sm font-medium text-gray-300 mb-2">
+            Workout Name
+          </label>
+          <input
+            type="text"
+            value={workoutName}
+            onChange={(e) => setWorkoutName(e.target.value)}
+            className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            placeholder="e.g., Push Day, Leg Day, Upper Body"
+            required
+          />
+        </div>
+
+        <div>
+          <div className="flex items-center justify-between mb-4">
+            <label className="block text-sm font-medium text-gray-300">
+              Exercises
+            </label>
+            <button
+              type="button"
+              onClick={addExercise}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm transition-colors"
+            >
+              Add Exercise
+            </button>
+          </div>
+
+          <div className="space-y-4">
+            {exercises.map((exercise, index) => (
+              <div key={exercise.id} className="bg-gray-700 rounded-lg p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-white font-medium">Exercise {index + 1}</span>
+                  <button
+                    type="button"
+                    onClick={() => removeExercise(exercise.id)}
+                    className="text-red-400 hover:text-red-300"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div>
+                    <label className="block text-xs text-gray-400 mb-1">Exercise Name</label>
+                    <input
+                      type="text"
+                      value={exercise.name}
+                      onChange={(e) => updateExercise(exercise.id, { name: e.target.value })}
+                      className="w-full px-3 py-2 bg-gray-600 border border-gray-500 rounded text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      placeholder="e.g., Bench Press"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs text-gray-400 mb-1">Sets</label>
+                    <input
+                      type="number"
+                      value={exercise.sets}
+                      onChange={(e) => updateExercise(exercise.id, { sets: parseInt(e.target.value) || 1 })}
+                      className="w-full px-3 py-2 bg-gray-600 border border-gray-500 rounded text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      min="1"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs text-gray-400 mb-1">Reps</label>
+                    <input
+                      type="number"
+                      value={exercise.reps}
+                      onChange={(e) => updateExercise(exercise.id, { reps: parseInt(e.target.value) || 1 })}
+                      className="w-full px-3 py-2 bg-gray-600 border border-gray-500 rounded text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      min="1"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs text-gray-400 mb-1">Weight (kg)</label>
+                    <input
+                      type="number"
+                      value={exercise.weight || ''}
+                      onChange={(e) => updateExercise(exercise.id, { weight: e.target.value ? parseFloat(e.target.value) : undefined })}
+                      className="w-full px-3 py-2 bg-gray-600 border border-gray-500 rounded text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      placeholder="Optional"
+                      step="0.5"
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-3">
+                  <label className="block text-xs text-gray-400 mb-1">Notes</label>
+                  <input
+                    type="text"
+                    value={exercise.notes || ''}
+                    onChange={(e) => updateExercise(exercise.id, { notes: e.target.value })}
+                    className="w-full px-3 py-2 bg-gray-600 border border-gray-500 rounded text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="e.g., Felt heavy, good form"
+                  />
+                </div>
+              </div>
+            ))}
+
+            {exercises.length === 0 && (
+              <div className="text-center py-8 text-gray-400">
+                <svg className="w-12 h-12 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                </svg>
+                <p>No exercises added yet. Click "Add Exercise" to get started.</p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-2">
+              Duration (minutes)
+            </label>
+            <input
+              type="number"
+              value={duration}
+              onChange={(e) => setDuration(e.target.value)}
+              className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Optional"
+              min="1"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-2">
+              Workout Notes
+            </label>
+            <input
+              type="text"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="How did it feel? Any observations?"
+            />
+          </div>
+        </div>
+
+        <div className="flex space-x-4">
+          <button
+            type="submit"
+            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-md transition-colors font-medium"
+          >
+            {editingWorkout ? 'Update Workout' : 'Save Workout'}
+          </button>
+          <button
+            type="button"
+            onClick={onCancel}
+            className="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-md transition-colors font-medium"
+          >
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
