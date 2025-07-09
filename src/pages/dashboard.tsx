@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
+import { useRouter } from "next/router";
 import { Geist } from "next/font/google";
-import { Exercise, Workout } from "../types";
+import { Exercise, Workout, User } from "../types";
 import { dbService } from "../lib/database";
+import { authService } from "../lib/auth";
 import Calendar from "../components/Calendar";
 import WorkoutForm from "../components/WorkoutForm";
 import WorkoutList from "../components/WorkoutList";
@@ -19,11 +21,35 @@ export default function Dashboard() {
   const [editingWorkout, setEditingWorkout] = useState<Workout | null>(null);
   const [viewingWorkout, setViewingWorkout] = useState<Workout | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [user, setUser] = useState<User | null>(null);
+  const router = useRouter();
 
-  // Load workouts from database on component mount
+  // Check authentication and load user data
   useEffect(() => {
-    loadWorkouts();
+    checkAuth();
   }, []);
+
+  const checkAuth = async () => {
+    try {
+      const currentUser = await authService.getCurrentUser();
+      if (currentUser) {
+        setUser(currentUser);
+        await loadWorkouts();
+      } else {
+        router.push('/');
+      }
+    } catch (error) {
+      console.error('Auth check failed:', error);
+      router.push('/');
+    }
+  };
+
+  // Load workouts from database
+  useEffect(() => {
+    if (user) {
+      loadWorkouts();
+    }
+  }, [user]);
 
   const loadWorkouts = async () => {
     setIsLoading(true);
@@ -106,9 +132,14 @@ export default function Dashboard() {
     return workouts.find(w => w.date === date);
   };
 
-  const handleLogout = () => {
-    // Clear any user session data if needed
-    window.location.href = '/';
+  const handleLogout = async () => {
+    try {
+      await authService.logout();
+      router.push('/');
+    } catch (error) {
+      console.error('Logout failed:', error);
+      router.push('/');
+    }
   };
 
   return (
@@ -118,15 +149,20 @@ export default function Dashboard() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-4">
             <h1 className="text-2xl font-bold">Pierce The Heavens</h1>
-            <button 
-              onClick={handleLogout}
-              className="text-gray-400 hover:text-white transition-colors"
-              title="Logout"
-            >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-              </svg>
-            </button>
+            <div className="flex items-center space-x-4">
+              {user && (
+                <span className="text-gray-400">Welcome, {user.name}</span>
+              )}
+              <button 
+                onClick={handleLogout}
+                className="text-gray-400 hover:text-white transition-colors"
+                title="Logout"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
       </header>

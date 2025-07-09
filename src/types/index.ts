@@ -17,3 +17,16 @@ export type Workout = {
   notes?: string;
   isCompleted?: boolean; // Overall workout completion status
 };
+
+export type User = {
+  id: string;
+  email: string;
+  name: string;
+  password: string;
+  createdAt: string;
+};
+
+export type AuthState = {
+  user: User | null;
+  isAuthenticated: boolean;
+};
