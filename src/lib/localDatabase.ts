@@ -63,12 +63,30 @@ const mockWorkouts: Workout[] = [
 
 class LocalDatabaseService {
   private workouts: Workout[] = [];
+  private initialized = false;
 
   constructor() {
-    this.loadFromLocalStorage();
+    // Don't initialize immediately - wait for first method call
+  }
+
+  private isClientSide(): boolean {
+    return typeof window !== 'undefined' && typeof localStorage !== 'undefined';
+  }
+
+  private initialize() {
+    if (!this.initialized) {
+      this.loadFromLocalStorage();
+      this.initialized = true;
+    }
   }
 
   private loadFromLocalStorage() {
+    if (!this.isClientSide()) {
+      // On server side, just use mock data
+      this.workouts = mockWorkouts;
+      return;
+    }
+
     const saved = localStorage.getItem('test_workouts');
     if (saved) {
       this.workouts = JSON.parse(saved);
@@ -80,16 +98,21 @@ class LocalDatabaseService {
   }
 
   private saveToLocalStorage() {
+    if (!this.isClientSide()) {
+      return; // Skip saving on server side
+    }
     localStorage.setItem('test_workouts', JSON.stringify(this.workouts));
   }
 
   async getWorkouts(): Promise<Workout[]> {
+    this.initialize();
     // Simulate network delay
     await new Promise(resolve => setTimeout(resolve, 500));
     return [...this.workouts];
   }
 
   async saveWorkout(workout: Workout): Promise<boolean> {
+    this.initialize();
     try {
       // Simulate network delay
       await new Promise(resolve => setTimeout(resolve, 300));
@@ -110,6 +133,7 @@ class LocalDatabaseService {
   }
 
   async deleteWorkout(workoutId: string): Promise<boolean> {
+    this.initialize();
     try {
       // Simulate network delay
       await new Promise(resolve => setTimeout(resolve, 300));
@@ -124,6 +148,7 @@ class LocalDatabaseService {
   }
 
   async updateWorkoutProgress(workoutId: string, exercises: Exercise[]): Promise<boolean> {
+    this.initialize();
     try {
       // Simulate network delay
       await new Promise(resolve => setTimeout(resolve, 200));
@@ -149,16 +174,19 @@ class LocalDatabaseService {
 
   // Testing utilities
   async clearAllData(): Promise<void> {
+    this.initialize();
     this.workouts = [];
     this.saveToLocalStorage();
   }
 
   async seedMockData(): Promise<void> {
+    this.initialize();
     this.workouts = mockWorkouts;
     this.saveToLocalStorage();
   }
 
   async getWorkoutCount(): Promise<number> {
+    this.initialize();
     return this.workouts.length;
   }
 }

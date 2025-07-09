@@ -32,11 +32,7 @@ export default function Dashboard() {
       setWorkouts(workoutsData);
     } catch (error) {
       console.error('Failed to load workouts:', error);
-      // Fallback to localStorage if database fails
-      const savedWorkouts = localStorage.getItem('workouts');
-      if (savedWorkouts) {
-        setWorkouts(JSON.parse(savedWorkouts));
-      }
+      setWorkouts([]);
     } finally {
       setIsLoading(false);
     }

@@ -1,9 +1,27 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+// Only create Supabase client if we're not in local DB mode
+const createSupabaseClient = () => {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  
+  if (!supabaseUrl || !supabaseKey) {
+    throw new Error('Missing Supabase environment variables');
+  }
+  
+  return createClient(supabaseUrl, supabaseKey);
+};
 
-export const supabase = createClient(supabaseUrl, supabaseKey);
+// Export a function that creates the client only when needed
+export const getSupabaseClient = () => {
+  const isLocalDb = process.env.NEXT_PUBLIC_USE_LOCAL_DB === 'true';
+  
+  if (isLocalDb) {
+    throw new Error('Supabase client should not be used in local DB mode');
+  }
+  
+  return createSupabaseClient();
+};
 
 // Database types
 export interface Database {

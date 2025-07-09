@@ -1,4 +1,4 @@
-import { supabase } from './supabase';
+import { getSupabaseClient } from './supabase';
 import { localDbService } from './localDatabase';
 import { Workout, Exercise } from '../types';
 
@@ -8,6 +8,11 @@ const isDevelopmentMode = process.env.NODE_ENV === 'development' &&
 
 export class DatabaseService {
   private currentUserId: string = 'user_1'; // For now, we'll use a static user ID
+
+  // Get the Supabase client only when needed
+  private get supabase() {
+    return getSupabaseClient();
+  }
 
   // Use local database in development mode if enabled
   private get dbService(): DatabaseService | typeof localDbService {
@@ -21,7 +26,7 @@ export class DatabaseService {
     }
 
     try {
-      const { data: workouts, error } = await supabase
+      const { data: workouts, error } = await this.supabase
         .from('workouts')
         .select(`
           *,
@@ -32,7 +37,7 @@ export class DatabaseService {
 
       if (error) throw error;
 
-      return workouts.map(workout => ({
+      return workouts.map((workout: any) => ({
         id: workout.id,
         date: workout.date,
         name: workout.name,
@@ -62,7 +67,7 @@ export class DatabaseService {
 
     try {
       // First, save or update the workout
-      const { data: savedWorkout, error: workoutError } = await supabase
+      const { data: savedWorkout, error: workoutError } = await this.supabase
         .from('workouts')
         .upsert({
           id: workout.id,
@@ -80,7 +85,7 @@ export class DatabaseService {
       if (workoutError) throw workoutError;
 
       // Delete existing exercises for this workout
-      const { error: deleteError } = await supabase
+      const { error: deleteError } = await this.supabase
         .from('exercises')
         .delete()
         .eq('workout_id', workout.id);
@@ -89,7 +94,7 @@ export class DatabaseService {
 
       // Insert new exercises
       if (workout.exercises.length > 0) {
-        const { error: exerciseError } = await supabase
+        const { error: exerciseError } = await this.supabase
           .from('exercises')
           .insert(
             workout.exercises.map(exercise => ({
@@ -121,7 +126,7 @@ export class DatabaseService {
 
     try {
       // Delete exercises first (foreign key constraint)
-      const { error: exerciseError } = await supabase
+      const { error: exerciseError } = await this.supabase
         .from('exercises')
         .delete()
         .eq('workout_id', workoutId);
@@ -129,7 +134,7 @@ export class DatabaseService {
       if (exerciseError) throw exerciseError;
 
       // Delete workout
-      const { error: workoutError } = await supabase
+      const { error: workoutError } = await this.supabase
         .from('workouts')
         .delete()
         .eq('id', workoutId)
@@ -152,7 +157,7 @@ export class DatabaseService {
     try {
       // Update exercises with progress
       for (const exercise of exercises) {
-        const { error } = await supabase
+        const { error } = await this.supabase
           .from('exercises')
           .update({
             completed_sets: exercise.completedSets || Array(exercise.sets).fill(false)
@@ -169,7 +174,7 @@ export class DatabaseService {
       );
 
       // Update workout completion status
-      const { error: workoutError } = await supabase
+      const { error: workoutError } = await this.supabase
         .from('workouts')
         .update({
           is_completed: allCompleted,
@@ -194,7 +199,7 @@ export class DatabaseService {
     }
 
     try {
-      const { error } = await supabase
+      const { error } = await this.supabase
         .from('users')
         .insert({
           id: this.currentUserId,
