@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import { Geist } from "next/font/google";
-import { Exercise, Workout, User } from "../types";
+import { Workout, User } from "../types";
 import { dbService } from "../lib/database";
 import { authService } from "../lib/auth";
 import Calendar from "../components/Calendar";
@@ -26,29 +26,44 @@ export default function Dashboard() {
 
   // Check authentication and load user data
   useEffect(() => {
-    checkAuth();
-  }, []);
-
-  const checkAuth = async () => {
-    try {
-      const currentUser = await authService.getCurrentUser();
-      if (currentUser) {
-        setUser(currentUser);
-        await loadWorkouts();
-      } else {
+    const checkAuth = async () => {
+      try {
+        const currentUser = await authService.getCurrentUser();
+        if (currentUser) {
+          setUser(currentUser);
+          dbService.setCurrentUser(currentUser.id);
+        } else {
+          router.push('/');
+        }
+      } catch (error) {
+        console.error('Authentication check failed:', error);
         router.push('/');
+      } finally {
+        setIsLoading(false);
       }
-    } catch (error) {
-      console.error('Auth check failed:', error);
-      router.push('/');
-    }
-  };
+    };
 
-  // Load workouts from database
+    checkAuth();
+  }, [router]);
+
+  // Load workouts when user is set
   useEffect(() => {
-    if (user) {
-      loadWorkouts();
-    }
+    const loadWorkouts = async () => {
+      if (user) {
+        setIsLoading(true);
+        try {
+          const workoutsData = await dbService.getWorkouts();
+          setWorkouts(workoutsData);
+        } catch (error) {
+          console.error('Failed to load workouts:', error);
+          setWorkouts([]);
+        } finally {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    loadWorkouts();
   }, [user]);
 
   const loadWorkouts = async () => {
@@ -128,9 +143,7 @@ export default function Dashboard() {
     setActiveTab('workout');
   };
 
-  const getWorkoutForDate = (date: string) => {
-    return workouts.find(w => w.date === date);
-  };
+
 
   const handleLogout = async () => {
     try {

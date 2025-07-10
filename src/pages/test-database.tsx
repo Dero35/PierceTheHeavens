@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Geist } from 'next/font/google';
 import { dbService } from '../lib/database';
 import { localDbService } from '../lib/localDatabase';
@@ -11,6 +11,23 @@ const geistSans = Geist({
 });
 
 export default function DatabaseTest() {
+  // Only allow access in development mode or when explicitly enabled
+  const isDevelopment = process.env.NODE_ENV === 'development';
+  const isTestingEnabled = process.env.NEXT_PUBLIC_ENABLE_TESTING === 'true';
+  
+  if (!isDevelopment && !isTestingEnabled) {
+    return (
+      <div className={`${geistSans.className} min-h-screen bg-gray-900 flex items-center justify-center p-4`}>
+        <div className="bg-gray-800 rounded-lg p-8 text-center">
+          <h1 className="text-2xl font-bold text-white mb-4">🔒 Access Restricted</h1>
+          <p className="text-gray-400">
+            This testing interface is only available in development mode.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -23,18 +40,19 @@ export default function DatabaseTest() {
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
 
-  useEffect(() => {
-    setIsLocalMode(process.env.NEXT_PUBLIC_USE_LOCAL_DB === 'true');
-    loadData();
-  }, []);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     await Promise.all([
       loadWorkouts(),
       loadUsers(),
       loadCurrentUser()
     ]);
-  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    setIsLocalMode(process.env.NEXT_PUBLIC_USE_LOCAL_DB === 'true');
+    loadData();
+  }, [loadData]);
 
   const loadUsers = async () => {
     try {
@@ -475,7 +493,7 @@ export default function DatabaseTest() {
                   </div>
                   {workout.notes && (
                     <div className="text-sm text-gray-400 mt-2 italic">
-                      "{workout.notes}"
+                      &ldquo;{workout.notes}&rdquo;
                     </div>
                   )}
                 </div>

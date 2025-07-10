@@ -9,6 +9,11 @@ const isDevelopmentMode = process.env.NODE_ENV === 'development' &&
 export class DatabaseService {
   private currentUserId: string = 'user_1'; // For now, we'll use a static user ID
 
+  // Set the current user ID
+  setCurrentUser(userId: string): void {
+    this.currentUserId = userId;
+  }
+
   // Get the Supabase client only when needed
   private get supabase() {
     return getSupabaseClient();
@@ -37,21 +42,21 @@ export class DatabaseService {
 
       if (error) throw error;
 
-      return workouts.map((workout: any) => ({
-        id: workout.id,
-        date: workout.date,
-        name: workout.name,
-        duration: workout.duration,
-        notes: workout.notes,
-        isCompleted: workout.is_completed,
-        exercises: workout.exercises.map((exercise: any) => ({
-          id: exercise.id,
-          name: exercise.name,
-          sets: exercise.sets,
-          reps: exercise.reps,
-          weight: exercise.weight,
-          notes: exercise.notes,
-          completedSets: exercise.completed_sets || Array(exercise.sets).fill(false)
+      return workouts.map((workout: Record<string, unknown>) => ({
+        id: workout.id as string,
+        date: workout.date as string,
+        name: workout.name as string,
+        duration: workout.duration as number | undefined,
+        notes: workout.notes as string | undefined,
+        isCompleted: workout.is_completed as boolean,
+        exercises: (workout.exercises as Record<string, unknown>[]).map((exercise: Record<string, unknown>) => ({
+          id: exercise.id as string,
+          name: exercise.name as string,
+          sets: exercise.sets as number,
+          reps: exercise.reps as number,
+          weight: exercise.weight as number | undefined,
+          notes: exercise.notes as string | undefined,
+          completedSets: (exercise.completed_sets as boolean[]) || Array(exercise.sets as number).fill(false)
         }))
       }));
     } catch (error) {
@@ -67,7 +72,7 @@ export class DatabaseService {
 
     try {
       // First, save or update the workout
-      const { data: savedWorkout, error: workoutError } = await this.supabase
+      const { error: workoutError } = await this.supabase
         .from('workouts')
         .upsert({
           id: workout.id,

@@ -1,4 +1,3 @@
-import { dbService } from '../lib/database';
 import { Workout, Exercise, User } from '../types';
 
 // Mock users for testing
