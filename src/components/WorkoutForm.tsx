@@ -28,9 +28,17 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
     }
   }, [editingWorkout]);
 
+  const generateUUID = () => {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+      const r = Math.random() * 16 | 0;
+      const v = c == 'x' ? r : (r & 0x3 | 0x8);
+      return v.toString(16);
+    });
+  };
+
   const addExercise = () => {
     const newExercise: Exercise = {
-      id: Date.now().toString(),
+      id: generateUUID(),
       name: '',
       sets: 1,
       reps: 1,
@@ -70,7 +78,7 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
     }
 
     const workout: Workout = {
-      id: editingWorkout?.id || Date.now().toString(),
+      id: editingWorkout?.id || generateUUID(),
       date: selectedDate || new Date().toISOString().split('T')[0],
       name: workoutName,
       exercises: exercises.filter(ex => ex.name.trim() !== '').map(ex => ({

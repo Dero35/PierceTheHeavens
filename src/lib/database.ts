@@ -1,17 +1,17 @@
 import { getSupabaseClient } from './supabase';
 import { localDbService } from './localDatabase';
 import { Workout, Exercise } from '../types';
+import { authService } from './auth';
 
 // Development mode toggle
 const isDevelopmentMode = process.env.NODE_ENV === 'development' && 
   process.env.NEXT_PUBLIC_USE_LOCAL_DB === 'true';
 
 export class DatabaseService {
-  private currentUserId: string = 'user_1'; // For now, we'll use a static user ID
-
-  // Set the current user ID
-  setCurrentUser(userId: string): void {
-    this.currentUserId = userId;
+  // Get the current user ID from the auth service
+  private async getCurrentUserId(): Promise<string | null> {
+    const user = await authService.getCurrentUser();
+    return user?.id || null;
   }
 
   // Get the Supabase client only when needed
@@ -31,13 +31,19 @@ export class DatabaseService {
     }
 
     try {
+      const currentUserId = await this.getCurrentUserId();
+      if (!currentUserId) {
+        console.error('No authenticated user found');
+        return [];
+      }
+
       const { data: workouts, error } = await this.supabase
         .from('workouts')
         .select(`
           *,
           exercises (*)
         `)
-        .eq('user_id', this.currentUserId)
+        .eq('user_id', currentUserId)
         .order('date', { ascending: false });
 
       if (error) throw error;
@@ -71,23 +77,34 @@ export class DatabaseService {
     }
 
     try {
+      const currentUserId = await this.getCurrentUserId();
+      if (!currentUserId) {
+        console.error('No authenticated user found');
+        return false;
+      }
+
       // First, save or update the workout
-      const { error: workoutError } = await this.supabase
+      const workoutData = {
+        id: workout.id,
+        user_id: currentUserId,
+        date: workout.date,
+        name: workout.name,
+        duration: workout.duration,
+        notes: workout.notes,
+        is_completed: workout.isCompleted || false,
+        updated_at: new Date().toISOString()
+      };
+
+      const { data: workoutResult, error: workoutError } = await this.supabase
         .from('workouts')
-        .upsert({
-          id: workout.id,
-          user_id: this.currentUserId,
-          date: workout.date,
-          name: workout.name,
-          duration: workout.duration,
-          notes: workout.notes,
-          is_completed: workout.isCompleted || false,
-          updated_at: new Date().toISOString()
-        })
+        .upsert(workoutData)
         .select()
         .single();
 
-      if (workoutError) throw workoutError;
+      if (workoutError) {
+        console.error('Workout save error:', workoutError);
+        throw workoutError;
+      }
 
       // Delete existing exercises for this workout
       const { error: deleteError } = await this.supabase
@@ -95,26 +112,33 @@ export class DatabaseService {
         .delete()
         .eq('workout_id', workout.id);
 
-      if (deleteError) throw deleteError;
+      if (deleteError) {
+        console.error('Exercise delete error:', deleteError);
+        throw deleteError;
+      }
 
       // Insert new exercises
       if (workout.exercises.length > 0) {
-        const { error: exerciseError } = await this.supabase
-          .from('exercises')
-          .insert(
-            workout.exercises.map(exercise => ({
-              id: exercise.id,
-              workout_id: workout.id,
-              name: exercise.name,
-              sets: exercise.sets,
-              reps: exercise.reps,
-              weight: exercise.weight,
-              notes: exercise.notes,
-              completed_sets: exercise.completedSets || Array(exercise.sets).fill(false)
-            }))
-          );
+        const exerciseData = workout.exercises.map(exercise => ({
+          id: exercise.id,
+          workout_id: workout.id,
+          name: exercise.name,
+          sets: exercise.sets,
+          reps: exercise.reps,
+          weight: exercise.weight,
+          notes: exercise.notes,
+          completed_sets: exercise.completedSets || Array(exercise.sets).fill(false)
+        }));
 
-        if (exerciseError) throw exerciseError;
+        const { data: exerciseResult, error: exerciseError } = await this.supabase
+          .from('exercises')
+          .insert(exerciseData)
+          .select();
+
+        if (exerciseError) {
+          console.error('Exercise save error:', exerciseError);
+          throw exerciseError;
+        }
       }
 
       return true;
@@ -130,6 +154,12 @@ export class DatabaseService {
     }
 
     try {
+      const currentUserId = await this.getCurrentUserId();
+      if (!currentUserId) {
+        console.error('No authenticated user found');
+        return false;
+      }
+
       // Delete exercises first (foreign key constraint)
       const { error: exerciseError } = await this.supabase
         .from('exercises')
@@ -143,7 +173,7 @@ export class DatabaseService {
         .from('workouts')
         .delete()
         .eq('id', workoutId)
-        .eq('user_id', this.currentUserId);
+        .eq('user_id', currentUserId);
 
       if (workoutError) throw workoutError;
 
@@ -160,6 +190,12 @@ export class DatabaseService {
     }
 
     try {
+      const currentUserId = await this.getCurrentUserId();
+      if (!currentUserId) {
+        console.error('No authenticated user found');
+        return false;
+      }
+
       // Update exercises with progress
       for (const exercise of exercises) {
         const { error } = await this.supabase
@@ -186,7 +222,7 @@ export class DatabaseService {
           updated_at: new Date().toISOString()
         })
         .eq('id', workoutId)
-        .eq('user_id', this.currentUserId);
+        .eq('user_id', currentUserId);
 
       if (workoutError) throw workoutError;
 
@@ -204,10 +240,16 @@ export class DatabaseService {
     }
 
     try {
+      const currentUserId = await this.getCurrentUserId();
+      if (!currentUserId) {
+        console.error('No authenticated user found');
+        return false;
+      }
+
       const { error } = await this.supabase
         .from('users')
         .insert({
-          id: this.currentUserId,
+          id: currentUserId,
           email: email
         });
 

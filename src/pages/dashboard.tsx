@@ -31,7 +31,6 @@ export default function Dashboard() {
         const currentUser = await authService.getCurrentUser();
         if (currentUser) {
           setUser(currentUser);
-          dbService.setCurrentUser(currentUser.id);
         } else {
           router.push('/');
         }
