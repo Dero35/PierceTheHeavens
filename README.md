@@ -77,6 +77,7 @@ npm run dev
 ### 4. Access the Application
 - **Main App**: http://localhost:3001
 - **Testing Interface**: http://localhost:3001/test-database
+- **Mobile Testing**: Replace `localhost` with your PC's IP address (see [Local Testing Guide](LOCAL_TESTING_GUIDE.md) for details)
 
 ---
 

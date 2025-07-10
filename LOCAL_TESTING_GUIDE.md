@@ -269,19 +269,21 @@ New-NetFirewallRule -DisplayName "Next.js Dev Server" -Direction Inbound -Protoc
 # Try finding your IP differently:
 ipconfig /all
 # Look for "Wireless LAN adapter Wi-Fi" IPv4 Address
+# Example: 192.168.1.100, 10.0.0.50, etc.
 ```
 
 #### **4. Try Different Ports**
 ```bash
 # Start server on different port
 npx next dev -H 0.0.0.0 -p 3002
-# Then try: http://192.168.50.181:3002
+# Then try: http://YOUR_IP_ADDRESS:3002
 ```
 
 #### **5. Use PC's Computer Name**
 ```bash
 # Find computer name
 hostname
+# Try: http://YOUR-PC-NAME:3001
 # Try: http://YOUR-PC-NAME.local:3001
 ```
 
@@ -296,7 +298,7 @@ Windows Settings → Privacy & Security → Windows Security
 ```bash
 # In browser on PC, verify these work:
 http://localhost:3001          ✓ Should work
-http://192.168.50.181:3001     ✓ Should work from PC too
+http://YOUR_IP_ADDRESS:3001    ✓ Should work from PC too
 ```
 
 #### **8. Alternative Testing Method - ngrok**
@@ -314,6 +316,8 @@ ngrok http 3001
 
 ### **iPhone 15 Pro Chrome Testing Setup**
 
+> **Note**: Replace `YOUR_IP_ADDRESS` in all examples below with your actual PC's IP address from the `ipconfig` command.
+
 #### **Step 1: Start Server for Mobile Access**
 ```bash
 # Use the correct Next.js command for external access
@@ -325,23 +329,23 @@ npx next dev -H 0.0.0.0 -p 3001
 # Windows Command
 ipconfig
 # Look for: IPv4 Address under "Wireless LAN adapter Wi-Fi"
-# Current IP: 192.168.50.181
+# Example IP: 192.168.1.100 (yours will be different)
 ```
 
 #### **Step 3: Test Connection from PC First**
 ```bash
 # Verify these URLs work in your PC browser:
 http://localhost:3001                ✓ Local access
-http://192.168.50.181:3001          ✓ Network access
+http://YOUR_IP_ADDRESS:3001          ✓ Network access (replace with your IP)
 ```
 
 #### **Step 4: iPhone Chrome Access**
 ```
 URL to try on iPhone Chrome:
-http://192.168.50.181:3001
+http://YOUR_IP_ADDRESS:3001
 
 Testing Interface:
-http://192.168.50.181:3001/test-database
+http://YOUR_IP_ADDRESS:3001/test-database
 ```
 
 ### **Troubleshooting iPhone Loading Issues**
@@ -402,9 +406,9 @@ Developer Tools → Device Mode → iPhone 15 Pro
 - **Login**: `http://localhost:3001/` (index page)
 
 ### **Mobile Testing (Same WiFi Network)**
-- **Main App**: `http://192.168.50.181:3001`
-- **Database Test**: `http://192.168.50.181:3001/test-database`
-- **Login**: `http://192.168.50.181:3001/`
+- **Main App**: `http://YOUR_IP_ADDRESS:3001`
+- **Database Test**: `http://YOUR_IP_ADDRESS:3001/test-database`
+- **Login**: `http://YOUR_IP_ADDRESS:3001/`
 
 ### **Current Server Status**
 ```bash
