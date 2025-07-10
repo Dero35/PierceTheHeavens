@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Workout, Exercise } from "../types";
+import { Workout } from "../types";
 
 interface WorkoutViewProps {
   workout: Workout;
@@ -9,7 +9,8 @@ interface WorkoutViewProps {
 }
 
 export default function WorkoutView({ workout, onUpdate, onEdit, onClose }: WorkoutViewProps) {
-  const [isEditMode, setIsEditMode] = useState(false);
+  // Edit mode state for potential future inline editing features
+  // const [isEditMode, setIsEditMode] = useState(false);
   const [localWorkout, setLocalWorkout] = useState<Workout>(workout);
 
   const toggleSetCompletion = (exerciseId: string, setIndex: number) => {
@@ -147,7 +148,7 @@ export default function WorkoutView({ workout, onUpdate, onEdit, onClose }: Work
           <div className="space-y-4">
             <h3 className="text-lg font-semibold text-white">Exercises ({localWorkout.exercises.length})</h3>
             
-            {localWorkout.exercises.map((exercise, exerciseIndex) => {
+            {localWorkout.exercises.map((exercise) => {
               const completedSets = exercise.completedSets || Array(exercise.sets).fill(false);
               const completedCount = completedSets.filter(Boolean).length;
               

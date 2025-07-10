@@ -1,6 +1,9 @@
 import { useState, useEffect } from "react";
+import { useRouter } from "next/router";
 import { Geist } from "next/font/google";
-import { Exercise, Workout } from "../types";
+import { Workout, User } from "../types";
+import { dbService } from "../lib/database";
+import { authService } from "../lib/auth";
 import Calendar from "../components/Calendar";
 import WorkoutForm from "../components/WorkoutForm";
 import WorkoutList from "../components/WorkoutList";
@@ -17,35 +20,92 @@ export default function Dashboard() {
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [editingWorkout, setEditingWorkout] = useState<Workout | null>(null);
   const [viewingWorkout, setViewingWorkout] = useState<Workout | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [user, setUser] = useState<User | null>(null);
+  const router = useRouter();
 
-  // Load workouts from localStorage on component mount
+  // Check authentication and load user data
   useEffect(() => {
-    const savedWorkouts = localStorage.getItem('workouts');
-    if (savedWorkouts) {
-      setWorkouts(JSON.parse(savedWorkouts));
-    }
-  }, []);
-
-  // Save workouts to localStorage whenever workouts change
-  useEffect(() => {
-    localStorage.setItem('workouts', JSON.stringify(workouts));
-  }, [workouts]);
-
-  const handleSaveWorkout = (workout: Workout) => {
-    setWorkouts(prev => {
-      const existingIndex = prev.findIndex(w => w.id === workout.id);
-      if (existingIndex >= 0) {
-        const updated = [...prev];
-        updated[existingIndex] = workout;
-        return updated;
+    const checkAuth = async () => {
+      try {
+        const currentUser = await authService.getCurrentUser();
+        if (currentUser) {
+          setUser(currentUser);
+          dbService.setCurrentUser(currentUser.id);
+        } else {
+          router.push('/');
+        }
+      } catch (error) {
+        console.error('Authentication check failed:', error);
+        router.push('/');
+      } finally {
+        setIsLoading(false);
       }
-      return [...prev, workout];
-    });
-    setEditingWorkout(null);
+    };
+
+    checkAuth();
+  }, [router]);
+
+  // Load workouts when user is set
+  useEffect(() => {
+    const loadWorkouts = async () => {
+      if (user) {
+        setIsLoading(true);
+        try {
+          const workoutsData = await dbService.getWorkouts();
+          setWorkouts(workoutsData);
+        } catch (error) {
+          console.error('Failed to load workouts:', error);
+          setWorkouts([]);
+        } finally {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    loadWorkouts();
+  }, [user]);
+
+  const loadWorkouts = async () => {
+    setIsLoading(true);
+    try {
+      const workoutsData = await dbService.getWorkouts();
+      setWorkouts(workoutsData);
+    } catch (error) {
+      console.error('Failed to load workouts:', error);
+      setWorkouts([]);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleDeleteWorkout = (id: string) => {
-    setWorkouts(prev => prev.filter(w => w.id !== id));
+  const handleSaveWorkout = async (workout: Workout) => {
+    try {
+      const success = await dbService.saveWorkout(workout);
+      if (success) {
+        await loadWorkouts(); // Refresh workouts from database
+        setEditingWorkout(null);
+      } else {
+        alert('Failed to save workout. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error saving workout:', error);
+      alert('Failed to save workout. Please try again.');
+    }
+  };
+
+  const handleDeleteWorkout = async (id: string) => {
+    try {
+      const success = await dbService.deleteWorkout(id);
+      if (success) {
+        await loadWorkouts(); // Refresh workouts from database
+      } else {
+        alert('Failed to delete workout. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error deleting workout:', error);
+      alert('Failed to delete workout. Please try again.');
+    }
   };
 
   const handleEditWorkout = (workout: Workout) => {
@@ -62,9 +122,19 @@ export default function Dashboard() {
     setViewingWorkout(workout);
   };
 
-  const handleWorkoutUpdate = (updatedWorkout: Workout) => {
-    setWorkouts(prev => prev.map(w => w.id === updatedWorkout.id ? updatedWorkout : w));
-    setViewingWorkout(updatedWorkout);
+  const handleWorkoutUpdate = async (updatedWorkout: Workout) => {
+    try {
+      const success = await dbService.updateWorkoutProgress(updatedWorkout.id, updatedWorkout.exercises);
+      if (success) {
+        await loadWorkouts(); // Refresh workouts from database
+        setViewingWorkout(updatedWorkout);
+      } else {
+        alert('Failed to update workout progress. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error updating workout:', error);
+      alert('Failed to update workout progress. Please try again.');
+    }
   };
 
   const handleWorkoutEdit = (workout: Workout) => {
@@ -73,13 +143,16 @@ export default function Dashboard() {
     setActiveTab('workout');
   };
 
-  const getWorkoutForDate = (date: string) => {
-    return workouts.find(w => w.date === date);
-  };
 
-  const handleLogout = () => {
-    // Clear any user session data if needed
-    window.location.href = '/';
+
+  const handleLogout = async () => {
+    try {
+      await authService.logout();
+      router.push('/');
+    } catch (error) {
+      console.error('Logout failed:', error);
+      router.push('/');
+    }
   };
 
   return (
@@ -89,15 +162,20 @@ export default function Dashboard() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-4">
             <h1 className="text-2xl font-bold">Pierce The Heavens</h1>
-            <button 
-              onClick={handleLogout}
-              className="text-gray-400 hover:text-white transition-colors"
-              title="Logout"
-            >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-              </svg>
-            </button>
+            <div className="flex items-center space-x-4">
+              {user && (
+                <span className="text-gray-400">Welcome, {user.name}</span>
+              )}
+              <button 
+                onClick={handleLogout}
+                className="text-gray-400 hover:text-white transition-colors"
+                title="Logout"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
       </header>
@@ -142,33 +220,43 @@ export default function Dashboard() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {activeTab === 'calendar' && (
-          <Calendar
-            workouts={workouts}
-            onDateSelect={handleDateSelect}
-            onWorkoutView={handleWorkoutView}
-            onWorkoutSelect={handleEditWorkout}
-          />
-        )}
-        
-        {activeTab === 'workout' && (
-          <WorkoutForm
-            selectedDate={selectedDate}
-            editingWorkout={editingWorkout}
-            onSave={handleSaveWorkout}
-            onCancel={() => {
-              setEditingWorkout(null);
-              setSelectedDate(null);
-            }}
-          />
-        )}
-        
-        {activeTab === 'history' && (
-          <WorkoutList
-            workouts={workouts}
-            onEdit={handleEditWorkout}
-            onDelete={handleDeleteWorkout}
-          />
+        {isLoading ? (
+          <div className="flex items-center justify-center py-12">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+            <span className="ml-3 text-gray-400">Loading workouts...</span>
+          </div>
+        ) : (
+          <>
+            {activeTab === 'calendar' && (
+              <Calendar
+                workouts={workouts}
+                onDateSelect={handleDateSelect}
+                onWorkoutView={handleWorkoutView}
+                onWorkoutSelect={handleEditWorkout}
+              />
+            )}
+            
+            {activeTab === 'workout' && (
+              <WorkoutForm
+                selectedDate={selectedDate}
+                editingWorkout={editingWorkout}
+                onSave={handleSaveWorkout}
+                onCancel={() => {
+                  setEditingWorkout(null);
+                  setSelectedDate(null);
+                  setActiveTab('calendar'); // Switch back to calendar tab
+                }}
+              />
+            )}
+            
+            {activeTab === 'history' && (
+              <WorkoutList
+                workouts={workouts}
+                onEdit={handleEditWorkout}
+                onDelete={handleDeleteWorkout}
+              />
+            )}
+          </>
         )}
         
         {viewingWorkout && (

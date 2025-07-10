@@ -10,7 +10,8 @@ interface CalendarProps {
 
 export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWorkoutSelect }: CalendarProps) {
   const [currentDate, setCurrentDate] = useState(new Date());
-  const [isMobileView, setIsMobileView] = useState(false);
+  // Mobile view state for potential future mobile-specific features
+  // const [isMobileView, setIsMobileView] = useState(false);
 
   // Check if we're on mobile (this will be handled by CSS classes)
   // But we'll create separate render functions for mobile and desktop
@@ -313,8 +314,8 @@ export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWork
           </div>
         </div>
         <div className="mt-2 text-xs text-gray-500">
-          <span className="hidden md:inline">Click a workout to view progress • Click "Edit" to modify • Click empty date to create new workout</span>
-          <span className="md:hidden">Tap workout to view progress • Tap "Edit" to modify • Tap empty day to create workout</span>
+          <span className="hidden md:inline">Click a workout to view progress • Click &quot;Edit&quot; to modify • Click empty date to create new workout</span>
+          <span className="md:hidden">Tap workout to view progress • Tap &quot;Edit&quot; to modify • Tap empty day to create workout</span>
         </div>
       </div>
     </div>

@@ -214,7 +214,7 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
                 <svg className="w-12 h-12 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
                 </svg>
-                <p>No exercises added yet. Click "Add Exercise" to get started.</p>
+                <p>No exercises added yet. Click &quot;Add Exercise&quot; to get started.</p>
               </div>
             )}
           </div>
