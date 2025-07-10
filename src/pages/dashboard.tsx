@@ -231,6 +231,7 @@ export default function Dashboard() {
                 onCancel={() => {
                   setEditingWorkout(null);
                   setSelectedDate(null);
+                  setActiveTab('calendar'); // Switch back to calendar tab
                 }}
               />
             )}

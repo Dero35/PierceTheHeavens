@@ -214,31 +214,205 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your_key
 ### Issue: "Slow responses"
 **Solution**: This is normal - local database simulates network delay
 
+### Issue: "Cancel button not working in workout form"
+**Solution**: Fixed - Cancel button now properly returns to calendar view
+
+### Issue: "Mobile device stuck loading page"
+**Common causes and solutions**:
+
+#### **1. Firewall Blocking Connection**
+**Exact Windows Firewall Steps:**
+
+**Method A: Allow Node.js Through Firewall (Recommended)**
+1. **Windows Settings** → **Privacy & Security** → **Windows Security**
+2. **Firewall & network protection** → **Allow an app through firewall**
+3. **Click "Change Settings"** (requires admin)
+4. **Click "Allow another app..."**
+5. **Browse** → Navigate to: `C:\Program Files\nodejs\node.exe`
+6. **Add** → Check both **Private** and **Public** boxes
+7. **OK** to save
+
+**Method B: Allow Specific Port 3001**
+1. **Windows Settings** → **Privacy & Security** → **Windows Security**
+2. **Firewall & network protection** → **Advanced settings**
+3. **Inbound Rules** → **New Rule...**
+4. **Rule Type**: **Port** → **Next**
+5. **Protocol**: **TCP** → **Specific local ports**: **3001** → **Next**
+6. **Action**: **Allow the connection** → **Next**
+7. **Profile**: Check **Domain, Private, Public** → **Next**
+8. **Name**: `Next.js Dev Server` → **Finish**
+
+**Method C: Quick Test - Temporarily Disable (NOT RECOMMENDED for daily use)**
+1. **Windows Settings** → **Privacy & Security** → **Windows Security**
+2. **Firewall & network protection**
+3. **Turn off** Windows Defender Firewall for **Private network**
+4. **Test your iPhone connection**
+5. **IMPORTANT: Turn firewall back ON after testing**
+
+**Method D: PowerShell Command (Advanced)**
+```powershell
+# Run PowerShell as Administrator
+New-NetFirewallRule -DisplayName "Next.js Dev Server" -Direction Inbound -Protocol TCP -LocalPort 3001 -Action Allow
+```
+
+#### **2. Network Discovery Issues**
+```bash
+# Enable network discovery on Windows
+1. Control Panel → Network and Sharing Center
+2. Change advanced sharing settings
+3. Turn on network discovery
+4. Turn on file and printer sharing
+```
+
+#### **3. Alternative IP Address**
+```bash
+# Try finding your IP differently:
+ipconfig /all
+# Look for "Wireless LAN adapter Wi-Fi" IPv4 Address
+```
+
+#### **4. Try Different Ports**
+```bash
+# Start server on different port
+npx next dev -H 0.0.0.0 -p 3002
+# Then try: http://192.168.50.181:3002
+```
+
+#### **5. Use PC's Computer Name**
+```bash
+# Find computer name
+hostname
+# Try: http://YOUR-PC-NAME.local:3001
+```
+
+#### **6. Disable Windows Firewall (Temporarily)**
+```bash
+# ONLY for testing - re-enable after!
+Windows Settings → Privacy & Security → Windows Security
+→ Firewall & network protection → Turn off (temporarily)
+```
+
+#### **7. Check if Server is Actually Running**
+```bash
+# In browser on PC, verify these work:
+http://localhost:3001          ✓ Should work
+http://192.168.50.181:3001     ✓ Should work from PC too
+```
+
+#### **8. Alternative Testing Method - ngrok**
+```bash
+# Install ngrok (creates public tunnel)
+npm install -g ngrok
+
+# In another terminal, after starting your app:
+ngrok http 3001
+
+# Use the ngrok URL on your phone (works from anywhere)
+```
+
 ## 📱 Testing Mobile Features
 
-### 1. **Responsive Design**
+### **iPhone 15 Pro Chrome Testing Setup**
+
+#### **Step 1: Start Server for Mobile Access**
 ```bash
-# Test on mobile viewport
+# Use the correct Next.js command for external access
+npx next dev -H 0.0.0.0 -p 3001
+```
+
+#### **Step 2: Find Your PC's IP Address**
+```bash
+# Windows Command
+ipconfig
+# Look for: IPv4 Address under "Wireless LAN adapter Wi-Fi"
+# Current IP: 192.168.50.181
+```
+
+#### **Step 3: Test Connection from PC First**
+```bash
+# Verify these URLs work in your PC browser:
+http://localhost:3001                ✓ Local access
+http://192.168.50.181:3001          ✓ Network access
+```
+
+#### **Step 4: iPhone Chrome Access**
+```
+URL to try on iPhone Chrome:
+http://192.168.50.181:3001
+
+Testing Interface:
+http://192.168.50.181:3001/test-database
+```
+
+### **Troubleshooting iPhone Loading Issues**
+
+#### **Quick Fixes to Try:**
+1. **Check WiFi**: Both devices on same network
+2. **Clear Chrome cache**: Settings → Privacy → Clear browsing data
+3. **Try Safari**: Sometimes Chrome has issues, Safari might work
+4. **Restart Chrome**: Close and reopen the app
+5. **Check Firewall**: Windows might be blocking the connection
+
+#### **Alternative URLs to Try:**
+```bash
+# Get computer name
+hostname
+
+# Try these formats:
+http://YOUR-COMPUTER-NAME:3001
+http://YOUR-COMPUTER-NAME.local:3001
+```
+
+#### **If Still Not Working - Use ngrok (Recommended)**
+```bash
+# Install ngrok for public tunnel
+npm install -g ngrok
+
+# Start your app normally
+npx next dev -H 0.0.0.0 -p 3001
+
+# In new terminal, create tunnel
+ngrok http 3001
+
+# Use the ngrok URL on iPhone (works from anywhere)
+# Example: https://abc123.ngrok.io
+```
+
+### **Mobile Testing Checklist for iPhone 15 Pro**
+- ✅ **Login form** - Test email/password with iOS keyboard
+- ✅ **Calendar navigation** - Swipe gestures and touch controls
+- ✅ **Workout creation** - Form inputs and mobile-friendly dropdowns
+- ✅ **Exercise tracking** - Touch targets for set completion
+- ✅ **User management** - Create/login/logout on mobile
+- ✅ **Responsive layout** - Check all screens adapt to iPhone screen
+- ✅ **Touch targets** - Ensure buttons are large enough for fingers
+- ✅ **Performance** - Smooth animations and quick responses
+
+### **Responsive Design Testing**
+```bash
+# Also test on desktop with mobile viewport
 Developer Tools → Device Mode → iPhone 15 Pro
 ```
 
-### 2. **Touch Interactions**
-- Test calendar week view on mobile
-- Check workout progress tracking
-- Verify form inputs work on touch
-- Test user management interface
-
-### 3. **Performance**
-- Test loading states
-- Check smooth animations
-- Verify responsive layout
-- Test user switching
-
 ## 🔗 Testing URLs
 
+### **PC Testing (Local)**
 - **Main App**: `http://localhost:3001`
 - **Database Test**: `http://localhost:3001/test-database`
 - **Login**: `http://localhost:3001/` (index page)
+
+### **Mobile Testing (Same WiFi Network)**
+- **Main App**: `http://192.168.50.181:3001`
+- **Database Test**: `http://192.168.50.181:3001/test-database`
+- **Login**: `http://192.168.50.181:3001/`
+
+### **Current Server Status**
+```bash
+# Server should show:
+✓ Ready in XXXms
+- Local:        http://localhost:3001
+- Network:      http://0.0.0.0:3001
+```
 
 ## 📈 Authentication Testing Scenarios
 
