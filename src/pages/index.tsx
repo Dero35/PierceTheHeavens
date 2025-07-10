@@ -37,13 +37,26 @@ export default function Home() {
   return (
     <div
       className={`${geistSans.className} min-h-screen bg-gray-900 flex items-center justify-center p-4`}
+      style={{
+        paddingTop: `max(1rem, env(safe-area-inset-top))`,
+        paddingLeft: `max(1rem, env(safe-area-inset-left))`,
+        paddingRight: `max(1rem, env(safe-area-inset-right))`,
+        paddingBottom: `max(1rem, env(safe-area-inset-bottom))`
+      }}
     >
       <div className="w-full max-w-md">
         <div className="bg-gray-800 rounded-lg shadow-xl p-8">
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-white mb-2">
-              Pierce The Heavens
-            </h1>
+            <div className="flex items-center justify-center mb-4">
+              <img 
+                src="/logo.png" 
+                alt="Pierce The Heavens Logo" 
+                className="w-12 h-12 mr-3"
+              />
+              <h1 className="text-3xl font-bold text-white">
+                Pierce The Heavens
+              </h1>
+            </div>
             <p className="text-gray-400">
               Track your workouts and reach new heights
             </p>
@@ -99,13 +112,7 @@ export default function Home() {
           
           <div className="mt-6 text-center">
             <p className="text-gray-400 text-sm">
-              Test users:
-            </p>
-            <p className="text-gray-300 text-sm mt-1">
-              john@example.com / password123
-            </p>
-            <p className="text-gray-300 text-sm">
-              jane@example.com / password456
+              💪 Track your workouts, achieve your goals
             </p>
           </div>
         </div>

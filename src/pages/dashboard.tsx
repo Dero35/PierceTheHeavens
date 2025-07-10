@@ -155,15 +155,34 @@ export default function Dashboard() {
   };
 
   return (
-    <div className={`${geistSans.className} min-h-screen bg-gray-900 text-white`}>
+    <div 
+      className={`${geistSans.className} min-h-screen bg-gray-900 text-white`}
+      style={{
+        minHeight: '100vh'
+      }}
+    >
       {/* Header */}
-      <header className="bg-gray-800 shadow-lg">
+      <header 
+        className="bg-gray-800 shadow-lg"
+        style={{
+          paddingTop: `max(1rem, env(safe-area-inset-top))`,
+          paddingLeft: `max(1rem, env(safe-area-inset-left))`,
+          paddingRight: `max(1rem, env(safe-area-inset-right))`
+        }}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-4">
-            <h1 className="text-2xl font-bold">Pierce The Heavens</h1>
+            <div className="flex items-center">
+              <img 
+                src="/logo.png" 
+                alt="Pierce The Heavens Logo" 
+                className="w-8 h-8 mr-3"
+              />
+              <h1 className="text-2xl font-bold">Pierce The Heavens</h1>
+            </div>
             <div className="flex items-center space-x-4">
               {user && (
-                <span className="text-gray-400">Welcome, {user.name}</span>
+                <span className="text-gray-400 text-sm sm:text-base hidden sm:block">Welcome, {user.name}</span>
               )}
               <button 
                 onClick={handleLogout}
@@ -180,12 +199,19 @@ export default function Dashboard() {
       </header>
 
       {/* Navigation */}
-      <nav className="bg-gray-800 border-t border-gray-700">
+      <nav 
+        className="bg-gray-800 border-t border-gray-700"
+        style={{
+          paddingLeft: `max(1rem, env(safe-area-inset-left))`,
+          paddingRight: `max(1rem, env(safe-area-inset-right))`,
+          paddingBottom: `max(0.5rem, env(safe-area-inset-bottom))`
+        }}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex space-x-8">
+          <div className="flex space-x-0 sm:space-x-8">
             <button
               onClick={() => setActiveTab('calendar')}
-              className={`py-4 px-1 border-b-2 font-medium text-sm ${
+              className={`flex-1 sm:flex-none py-4 px-2 sm:px-1 border-b-2 font-medium text-sm ${
                 activeTab === 'calendar'
                   ? 'border-blue-500 text-blue-400'
                   : 'border-transparent text-gray-400 hover:text-white hover:border-gray-300'
@@ -195,7 +221,7 @@ export default function Dashboard() {
             </button>
             <button
               onClick={() => setActiveTab('workout')}
-              className={`py-4 px-1 border-b-2 font-medium text-sm ${
+              className={`flex-1 sm:flex-none py-4 px-2 sm:px-1 border-b-2 font-medium text-sm ${
                 activeTab === 'workout'
                   ? 'border-blue-500 text-blue-400'
                   : 'border-transparent text-gray-400 hover:text-white hover:border-gray-300'
@@ -205,7 +231,7 @@ export default function Dashboard() {
             </button>
             <button
               onClick={() => setActiveTab('history')}
-              className={`py-4 px-1 border-b-2 font-medium text-sm ${
+              className={`flex-1 sm:flex-none py-4 px-2 sm:px-1 border-b-2 font-medium text-sm ${
                 activeTab === 'history'
                   ? 'border-blue-500 text-blue-400'
                   : 'border-transparent text-gray-400 hover:text-white hover:border-gray-300'
