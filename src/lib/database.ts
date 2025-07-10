@@ -95,7 +95,7 @@ export class DatabaseService {
         updated_at: new Date().toISOString()
       };
 
-      const { data: workoutResult, error: workoutError } = await this.supabase
+      const { error: workoutError } = await this.supabase
         .from('workouts')
         .upsert(workoutData)
         .select()
@@ -130,7 +130,7 @@ export class DatabaseService {
           completed_sets: exercise.completedSets || Array(exercise.sets).fill(false)
         }));
 
-        const { data: exerciseResult, error: exerciseError } = await this.supabase
+        const { error: exerciseError } = await this.supabase
           .from('exercises')
           .insert(exerciseData)
           .select();
