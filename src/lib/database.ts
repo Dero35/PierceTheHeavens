@@ -46,9 +46,12 @@ export class DatabaseService {
         .eq('user_id', currentUserId)
         .order('date', { ascending: false });
 
-      if (error) throw error;
+      if (error) {
+        console.error('Error fetching workouts from Supabase:', error);
+        throw error;
+      }
 
-      return workouts.map((workout: Record<string, unknown>) => ({
+      const mappedWorkouts = workouts.map((workout: Record<string, unknown>) => ({
         id: workout.id as string,
         date: workout.date as string,
         name: workout.name as string,
@@ -65,6 +68,8 @@ export class DatabaseService {
           completedSets: (exercise.completed_sets as boolean[]) || Array(exercise.sets as number).fill(false)
         }))
       }));
+
+      return mappedWorkouts;
     } catch (error) {
       console.error('Error fetching workouts:', error);
       return [];
