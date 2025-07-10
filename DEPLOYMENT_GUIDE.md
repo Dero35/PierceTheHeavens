@@ -62,67 +62,97 @@ npm run dev
 - Check if app loads without errors
 - Try creating a workout to test database connection
 
-## 🇵🇱 **STEP-BY-STEP: Deploy to Vercel (Recommended for Poland)**
+## 🇵🇱 **STEP-BY-STEP: Deploy to Netlify (Best for Poland) 🏆**
 
-### **Method 1: GitHub + Vercel (Easiest) 🏆**
+### **Why Netlify for Poland:**
+- ✅ **FREE** with no region restrictions
+- ✅ **European CDN** with excellent Poland performance
+- ✅ **Static site generation** perfect for Next.js
+- ✅ **No serverless function limits** on free plan
 
-#### Step 1: Push to GitHub
-```bash
-# If you haven't already
-git add .
-git commit -m "Production ready build"
-git push origin main
+#### Step 1: Build for Static Export
+Add to your `next.config.js`:
+```javascript
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  output: 'export',
+  trailingSlash: true,
+  images: {
+    unoptimized: true
+  }
+};
+
+module.exports = nextConfig;
 ```
 
-#### Step 2: Connect Vercel to GitHub
-1. Go to [vercel.com](https://vercel.com)
-2. Sign up with GitHub account
-3. Click "New Project"
-4. Import your `pierce_the_heavens` repository
-5. Vercel auto-detects Next.js - just click "Deploy"
+#### Step 2: Build Static Version
+```bash
+npm run build
+```
 
-#### Step 3: Configure Environment Variables
-In Vercel Dashboard → Project → Settings → Environment Variables:
+#### Step 3: Deploy to Netlify
+**Method A: Drag & Drop (Easiest)**
+1. Go to [netlify.com](https://netlify.com)
+2. Drag your `out` folder to deploy area
+3. Your site is live instantly!
+
+**Method B: GitHub Integration**
+1. Push to GitHub first
+2. Connect Netlify to your repo
+3. Set build command: `npm run build`
+4. Set publish directory: `out`
+
+#### Step 4: Environment Variables
+In Netlify Dashboard → Site Settings → Environment Variables:
 ```env
-NEXT_PUBLIC_USE_LOCAL_DB = false
-NEXT_PUBLIC_SUPABASE_URL = your_supabase_project_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY = your_supabase_anon_key
-NEXT_PUBLIC_ENABLE_TESTING = false
+NEXT_PUBLIC_USE_LOCAL_DB=false
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_key
+NEXT_PUBLIC_ENABLE_TESTING=false
 ```
 
-#### Step 4: Redeploy
-- Click "Redeploy" to apply environment variables
-- Your app will be live at `https://your-app-name.vercel.app`
+## 🚀 **Alternative: Railway (EU Servers) 🥈**
 
-### **Method 2: Vercel CLI (Alternative)**
+### **Perfect for Poland with Database Included:**
 
-#### Step 1: Install and Login
+#### Step 1: Install Railway CLI
 ```bash
-npm install -g vercel
-vercel login
+npm install -g @railway/cli
 ```
 
-#### Step 2: Deploy
+#### Step 2: Login and Deploy
 ```bash
-# In your project directory
-vercel --prod
+railway login
+railway init
+railway up
 ```
 
-#### Step 3: Follow prompts
-- Vercel will guide you through configuration
-- Add environment variables when prompted
+#### Step 3: Set Environment Variables
+```bash
+railway variables set NEXT_PUBLIC_USE_LOCAL_DB=false
+railway variables set NEXT_PUBLIC_SUPABASE_URL=your_url
+railway variables set NEXT_PUBLIC_SUPABASE_ANON_KEY=your_key
+railway variables set NEXT_PUBLIC_ENABLE_TESTING=false
+```
 
-### **🌍 Performance for Poland**
-- **Vercel CDN**: Uses Frankfurt edge (closest to Poland)
-- **Expected speed**: <200ms load times from Poland
-- **Uptime**: 99.99% guaranteed
-- **SSL**: Automatic HTTPS certificate
+#### Step 4: Choose EU Region
+- Railway will ask for region preference
+- Choose **Europe** for best Poland performance
 
-### **💰 Cost Analysis (Perfect for 3-5 Users)**
-- **Bandwidth**: 100GB/month (you'll use ~1-5GB)
-- **Function executions**: 100GB-hours/month (you'll use minimal)
-- **Build time**: 100 hours/month (you'll use <1 hour)
-- **Total cost**: **FREE** ✅
+## 🔧 **Fix Vercel (If You Prefer) 💸**
+
+If you really want Vercel, here are the options:
+
+### **Option 1: Single Region Deployment**
+Deploy only to US region (free but slower for Poland):
+```bash
+vercel --prod --regions iad1
+```
+
+### **Option 2: Upgrade to Pro** 
+- Cost: $20/month per team member
+- Benefit: Multiple regions including EU
+- Probably overkill for 3-5 users
 
 ## 🔧 Alternative Polish Hosting Options
 

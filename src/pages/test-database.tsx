@@ -11,23 +11,6 @@ const geistSans = Geist({
 });
 
 export default function DatabaseTest() {
-  // Only allow access in development mode or when explicitly enabled
-  const isDevelopment = process.env.NODE_ENV === 'development';
-  const isTestingEnabled = process.env.NEXT_PUBLIC_ENABLE_TESTING === 'true';
-  
-  if (!isDevelopment && !isTestingEnabled) {
-    return (
-      <div className={`${geistSans.className} min-h-screen bg-gray-900 flex items-center justify-center p-4`}>
-        <div className="bg-gray-800 rounded-lg p-8 text-center">
-          <h1 className="text-2xl font-bold text-white mb-4">🔒 Access Restricted</h1>
-          <p className="text-gray-400">
-            This testing interface is only available in development mode.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -53,6 +36,23 @@ export default function DatabaseTest() {
     setIsLocalMode(process.env.NEXT_PUBLIC_USE_LOCAL_DB === 'true');
     loadData();
   }, [loadData]);
+
+  // Only allow access in development mode or when explicitly enabled
+  const isDevelopment = process.env.NODE_ENV === 'development';
+  const isTestingEnabled = process.env.NEXT_PUBLIC_ENABLE_TESTING === 'true';
+  
+  if (!isDevelopment && !isTestingEnabled) {
+    return (
+      <div className={`${geistSans.className} min-h-screen bg-gray-900 flex items-center justify-center p-4`}>
+        <div className="bg-gray-800 rounded-lg p-8 text-center">
+          <h1 className="text-2xl font-bold text-white mb-4">🔒 Access Restricted</h1>
+          <p className="text-gray-400">
+            This testing interface is only available in development mode.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   const loadUsers = async () => {
     try {
