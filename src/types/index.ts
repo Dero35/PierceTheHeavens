@@ -7,6 +7,7 @@ export type Exercise = {
   weight?: number;
   notes?: string;
   completedSets?: boolean[]; // Track which sets are completed
+  orderIndex?: number; // Order within workout for drag and drop
 };
 
 export type Workout = {

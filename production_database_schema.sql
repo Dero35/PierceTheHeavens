@@ -35,6 +35,7 @@ CREATE TABLE exercises (
     weight DECIMAL(5,2), -- in kg
     notes TEXT,
     completed_sets BOOLEAN[] DEFAULT ARRAY[]::BOOLEAN[],
+    order_index INTEGER DEFAULT 0, -- Order within workout for drag and drop
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
@@ -42,6 +43,7 @@ CREATE TABLE exercises (
 CREATE INDEX idx_workouts_user_id ON workouts(user_id);
 CREATE INDEX idx_workouts_date ON workouts(date);
 CREATE INDEX idx_exercises_workout_id ON exercises(workout_id);
+CREATE INDEX idx_exercises_workout_order ON exercises(workout_id, order_index);
 CREATE INDEX idx_users_email ON users(email);
 
 -- Insert sample users for testing (passwords are "password123" and "password456")

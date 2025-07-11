@@ -58,16 +58,19 @@ export class DatabaseService {
         duration: workout.duration as number | undefined,
         notes: workout.notes as string | undefined,
         isCompleted: workout.is_completed as boolean,
-        exercises: (workout.exercises as Record<string, unknown>[]).map((exercise: Record<string, unknown>) => ({
-          id: exercise.id as string,
-          name: exercise.name as string,
-          sets: exercise.sets as number,
-          reps: exercise.reps as number,
-          repsPerSet: (exercise.reps_per_set as number[]) || undefined,
-          weight: exercise.weight as number | undefined,
-          notes: exercise.notes as string | undefined,
-          completedSets: (exercise.completed_sets as boolean[]) || Array(exercise.sets as number).fill(false)
-        }))
+        exercises: (workout.exercises as Record<string, unknown>[])
+          .map((exercise: Record<string, unknown>) => ({
+            id: exercise.id as string,
+            name: exercise.name as string,
+            sets: exercise.sets as number,
+            reps: exercise.reps as number,
+            repsPerSet: (exercise.reps_per_set as number[]) || undefined,
+            weight: exercise.weight as number | undefined,
+            notes: exercise.notes as string | undefined,
+            completedSets: (exercise.completed_sets as boolean[]) || Array(exercise.sets as number).fill(false),
+            orderIndex: (exercise.order_index as number) || 0
+          }))
+          .sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0)) // Sort by order_index
       }));
 
       return mappedWorkouts;
@@ -125,7 +128,7 @@ export class DatabaseService {
 
       // Insert new exercises
       if (workout.exercises.length > 0) {
-        const exerciseData = workout.exercises.map(exercise => ({
+        const exerciseData = workout.exercises.map((exercise, index) => ({
           id: exercise.id,
           workout_id: workout.id,
           name: exercise.name,
@@ -134,7 +137,8 @@ export class DatabaseService {
           reps_per_set: exercise.repsPerSet || null,
           weight: exercise.weight,
           notes: exercise.notes,
-          completed_sets: exercise.completedSets || Array(exercise.sets).fill(false)
+          completed_sets: exercise.completedSets || Array(exercise.sets).fill(false),
+          order_index: exercise.orderIndex !== undefined ? exercise.orderIndex : index
         }));
 
         const { error: exerciseError } = await this.supabase
