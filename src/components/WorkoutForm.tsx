@@ -146,7 +146,7 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
     updateExercise(exerciseId, { repsPerSet: undefined });
   };
 
-  const updateIndividualReps = (exerciseId: string, setIndex: number, reps: number) => {
+  const updateIndividualReps = (exerciseId: string, setIndex: number, reps: string) => {
     const exercise = exercises.find(ex => ex.id === exerciseId);
     if (exercise && exercise.repsPerSet) {
       const newRepsPerSet = [...exercise.repsPerSet];
@@ -300,7 +300,7 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
                             <input
                               type="text"
                               value={reps}
-                              onChange={(e) => updateIndividualReps(exercise.id, setIndex, parseNumericInput(e.target.value, 1) || 1)}
+                              onChange={(e) => updateIndividualReps(exercise.id, setIndex, e.target.value)}
                               className="flex-1 px-2 py-1 bg-gray-600 border border-gray-500 rounded text-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
                               placeholder="1"
                             />

@@ -3,7 +3,7 @@ export type Exercise = {
   name: string;
   sets: number;
   reps: string; // Changed to string for flexibility (ranges, notes, etc.)
-  repsPerSet?: number[]; // Individual reps for each set
+  repsPerSet?: string[]; // Individual reps for each set (flexible text)
   weight?: string; // Changed to string for flexibility (bodyweight, ranges, etc.)
   notes?: string;
   completedSets?: boolean[]; // Track which sets are completed

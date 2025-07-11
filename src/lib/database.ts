@@ -59,20 +59,17 @@ export class DatabaseService {
         notes: workout.notes as string | undefined,
         isCompleted: workout.is_completed as boolean,
         exercises: (workout.exercises as Record<string, unknown>[])
-          .map((exercise: Record<string, unknown>) => {
-            const setsCount = exercise.sets as number || 1;
-            return {
-              id: exercise.id as string,
-              name: exercise.name as string,
-              sets: exercise.sets as number,
-              reps: exercise.reps as string,
-              repsPerSet: (exercise.reps_per_set as number[]) || undefined,
-              weight: exercise.weight as string | undefined,
-              notes: exercise.notes as string | undefined,
-              completedSets: (exercise.completed_sets as boolean[]) || Array(setsCount).fill(false),
-              orderIndex: (exercise.order_index as number) || 0
-            };
-          })
+          .map((exercise: Record<string, unknown>) => ({
+            id: exercise.id as string,
+            name: exercise.name as string,
+            sets: exercise.sets as number,
+            reps: exercise.reps as string,
+            repsPerSet: (exercise.reps_per_set as string[]) || undefined,
+            weight: exercise.weight as string | undefined,
+            notes: exercise.notes as string | undefined,
+            completedSets: (exercise.completed_sets as boolean[]) || Array(exercise.sets as number).fill(false),
+            orderIndex: (exercise.order_index as number) || 0
+          }))
           .sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0)) // Sort by order_index
       }));
 
