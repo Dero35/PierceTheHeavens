@@ -30,8 +30,8 @@ const mockWorkoutsData: { [userId: string]: Workout[] } = {
         id: '1-1',
         name: 'Bench Press',
         sets: 3,
-        reps: 8,
-        weight: 80,
+        reps: '8',
+        weight: '80',
         completedSets: [false, false, false],
         notes: 'Focus on form'
       },
@@ -39,8 +39,8 @@ const mockWorkoutsData: { [userId: string]: Workout[] } = {
         id: '1-2',
         name: 'Overhead Press',
         sets: 3,
-        reps: 10,
-        weight: 50,
+        reps: '10',
+        weight: '50',
         completedSets: [false, false, false],
         notes: ''
       }
@@ -58,8 +58,8 @@ const mockWorkoutsData: { [userId: string]: Workout[] } = {
         id: '2-1',
         name: 'Pull-ups',
         sets: 4,
-        reps: 6,
-        weight: 0,
+        reps: '6',
+        weight: '0', // Bodyweight exercise
         completedSets: [true, true, false, false],
         notes: 'Bodyweight only'
       },
@@ -67,8 +67,8 @@ const mockWorkoutsData: { [userId: string]: Workout[] } = {
         id: '2-2',
         name: 'Bent-over Row',
         sets: 3,
-        reps: 12,
-        weight: 60,
+        reps: '12',
+        weight: '60',
         completedSets: [false, false, false],
         notes: ''
       }
@@ -88,8 +88,8 @@ const mockWorkoutsData: { [userId: string]: Workout[] } = {
           id: '3-1',
           name: 'Squats',
           sets: 4,
-          reps: 10,
-          weight: 80,
+          reps: '10',
+          weight: '80',
           completedSets: [true, true, true, false],
           notes: 'Good form'
         },
@@ -97,8 +97,8 @@ const mockWorkoutsData: { [userId: string]: Workout[] } = {
           id: '3-2',
           name: 'Lunges',
           sets: 3,
-          reps: 12,
-          weight: 25,
+          reps: '12',
+          weight: '25',
           completedSets: [true, false, false],
           notes: 'Each leg'
         }

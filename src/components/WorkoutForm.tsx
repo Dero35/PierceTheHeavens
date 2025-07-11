@@ -72,7 +72,7 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
       id: generateUUID(),
       name: '',
       sets: 1,
-      reps: 1,
+      reps: '1', // Changed to string
       weight: undefined,
       notes: '',
       completedSets: [false], // Initialize with one uncompleted set
@@ -311,7 +311,7 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
                       <input
                         type="text"
                         value={exercise.reps}
-                        onChange={(e) => updateExercise(exercise.id, { reps: parseNumericInput(e.target.value, 1) || 1 })}
+                        onChange={(e) => updateExercise(exercise.id, { reps: e.target.value })}
                         className="w-full px-3 py-2 bg-gray-600 border border-gray-500 rounded text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                         placeholder="1"
                       />
@@ -319,19 +319,16 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
                   </div>
 
                   <div>
-                    <label className="block text-xs text-gray-400 mb-1">Weight (kg)</label>
+                    <label className="block text-xs text-gray-400 mb-1">Weight</label>
                     <input
                       type="text"
                       value={exercise.weight || ''}
                       onChange={(e) => {
                         const value = e.target.value;
-                        if (value === '') {
+                        if (value.trim() === '') {
                           updateExercise(exercise.id, { weight: undefined });
                         } else {
-                          const parsed = parseFloat(value);
-                          if (!isNaN(parsed) && parsed > 0) {
-                            updateExercise(exercise.id, { weight: parsed });
-                          }
+                          updateExercise(exercise.id, { weight: value });
                         }
                       }}
                       className="w-full px-3 py-2 bg-gray-600 border border-gray-500 rounded text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"

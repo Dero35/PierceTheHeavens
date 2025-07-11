@@ -90,12 +90,12 @@ export default function WorkoutList({ workouts, onEdit, onDelete }: WorkoutListP
                         {exercise.repsPerSet && exercise.repsPerSet.length > 0 ? (
                           <>
                             {exercise.sets} sets: {exercise.repsPerSet.join(', ')} reps
-                            {exercise.weight && ` @ ${exercise.weight}kg`}
+                            {exercise.weight && ` @ ${exercise.weight}`}
                           </>
                         ) : (
                           <>
                             {exercise.sets} × {exercise.reps}
-                            {exercise.weight && ` @ ${exercise.weight}kg`}
+                            {exercise.weight && ` @ ${exercise.weight}`}
                           </>
                         )}
                       </div>

@@ -38,7 +38,7 @@ export default function DraggableExercise({
       <div
         {...attributes}
         {...listeners}
-        className="absolute left-2 top-1/2 transform -translate-y-1/2 cursor-move opacity-0 group-hover:opacity-100 transition-opacity z-10 p-1"
+        className="absolute left-2 top-1/2 transform -translate-y-1/2 cursor-move opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity z-10 p-1"
       >
         <svg className="w-4 h-4 text-gray-400 hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8h16M4 16h16" />

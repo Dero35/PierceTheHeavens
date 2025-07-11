@@ -161,12 +161,12 @@ export default function WorkoutView({ workout, onUpdate, onEdit, onClose }: Work
                         {exercise.repsPerSet && exercise.repsPerSet.length > 0 ? (
                           <>
                             {exercise.sets} sets: {exercise.repsPerSet.join(', ')} reps
-                            {exercise.weight && ` @ ${exercise.weight}kg`}
+                            {exercise.weight && ` @ ${exercise.weight}`}
                           </>
                         ) : (
                           <>
                             {exercise.sets} sets × {exercise.reps} reps
-                            {exercise.weight && ` @ ${exercise.weight}kg`}
+                            {exercise.weight && ` @ ${exercise.weight}`}
                           </>
                         )}
                       </p>
@@ -201,7 +201,7 @@ export default function WorkoutView({ workout, onUpdate, onEdit, onClose }: Work
                               : exercise.reps} reps
                           </div>
                           {exercise.weight && (
-                            <div className="text-xs text-gray-300">{exercise.weight}kg</div>
+                            <div className="text-xs text-gray-300">{exercise.weight}</div>
                           )}
                         </div>
                         {completedSets[setIndex] && (

@@ -2,9 +2,9 @@ export type Exercise = {
   id: string;
   name: string;
   sets: number;
-  reps: number; // Default reps per set (for backward compatibility)
+  reps: string; // Changed to string for flexibility (ranges, notes, etc.)
   repsPerSet?: number[]; // Individual reps for each set
-  weight?: number;
+  weight?: string; // Changed to string for flexibility (bodyweight, ranges, etc.)
   notes?: string;
   completedSets?: boolean[]; // Track which sets are completed
   orderIndex?: number; // Order within workout for drag and drop

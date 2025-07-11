@@ -99,8 +99,8 @@ export default function DatabaseTest() {
           id: `ex-${Date.now()}`,
           name: 'Test Exercise',
           sets: 3,
-          reps: 10,
-          weight: 50,
+          reps: '10',
+          weight: '50',
           completedSets: [false, false, false],
           notes: 'Test exercise notes'
         }
