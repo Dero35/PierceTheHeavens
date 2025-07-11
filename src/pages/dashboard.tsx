@@ -144,7 +144,26 @@ export default function Dashboard() {
     setActiveTab('workout');
   };
 
+  // Helper function to clean up workout form state
+  const cleanupWorkoutForm = () => {
+    setEditingWorkout(null);
+    setSelectedDate(null);
+  };
 
+  // Enhanced tab switching that cleans up workout form if needed
+  const handleTabSwitch = (tab: 'calendar' | 'workout' | 'history') => {
+    // If switching away from workout tab, clean up
+    if (activeTab === 'workout' && tab !== 'workout') {
+      cleanupWorkoutForm();
+    }
+    
+    // If switching to workout tab from another tab, clean up for fresh start
+    if (activeTab !== 'workout' && tab === 'workout') {
+      cleanupWorkoutForm();
+    }
+    
+    setActiveTab(tab);
+  };
 
   const handleLogout = async () => {
     try {
@@ -217,7 +236,7 @@ export default function Dashboard() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex space-x-0 sm:space-x-8">
             <button
-              onClick={() => setActiveTab('calendar')}
+              onClick={() => handleTabSwitch('calendar')}
               className={`flex-1 sm:flex-none py-4 px-2 sm:px-1 border-b-2 font-medium text-sm ${
                 activeTab === 'calendar'
                   ? 'border-blue-500 text-blue-400'
@@ -227,7 +246,7 @@ export default function Dashboard() {
               Calendar
             </button>
             <button
-              onClick={() => setActiveTab('workout')}
+              onClick={() => handleTabSwitch('workout')}
               className={`flex-1 sm:flex-none py-4 px-2 sm:px-1 border-b-2 font-medium text-sm ${
                 activeTab === 'workout'
                   ? 'border-blue-500 text-blue-400'
@@ -237,7 +256,7 @@ export default function Dashboard() {
               Workout
             </button>
             <button
-              onClick={() => setActiveTab('history')}
+              onClick={() => handleTabSwitch('history')}
               className={`flex-1 sm:flex-none py-4 px-2 sm:px-1 border-b-2 font-medium text-sm ${
                 activeTab === 'history'
                   ? 'border-blue-500 text-blue-400'
@@ -274,9 +293,8 @@ export default function Dashboard() {
                 editingWorkout={editingWorkout}
                 onSave={handleSaveWorkout}
                 onCancel={() => {
-                  setEditingWorkout(null);
-                  setSelectedDate(null);
-                  setActiveTab('calendar'); // Switch back to calendar tab
+                  cleanupWorkoutForm();
+                  handleTabSwitch('calendar'); // Switch back to calendar tab
                 }}
               />
             )}
