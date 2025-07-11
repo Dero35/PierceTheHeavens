@@ -1,6 +1,7 @@
 import { Geist } from "next/font/google";
 import { useState } from "react";
 import { useRouter } from "next/router";
+import Head from "next/head";
 import { authService } from "../lib/auth";
 
 const geistSans = Geist({
@@ -35,15 +36,20 @@ export default function Home() {
   };
 
   return (
-    <div
-      className={`${geistSans.className} min-h-screen bg-gray-900 flex items-center justify-center p-4`}
-      style={{
-        paddingTop: `max(1rem, env(safe-area-inset-top))`,
-        paddingLeft: `max(1rem, env(safe-area-inset-left))`,
-        paddingRight: `max(1rem, env(safe-area-inset-right))`,
-        paddingBottom: `max(1rem, env(safe-area-inset-bottom))`
-      }}
-    >
+    <>
+      <Head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+        <title>Login - Pierce The Heavens</title>
+      </Head>
+      <div
+        className={`${geistSans.className} min-h-screen bg-gray-900 flex items-center justify-center p-4`}
+        style={{
+          paddingTop: `max(1rem, env(safe-area-inset-top))`,
+          paddingLeft: `max(1rem, env(safe-area-inset-left))`,
+          paddingRight: `max(1rem, env(safe-area-inset-right))`,
+          paddingBottom: `max(1rem, env(safe-area-inset-bottom))`
+        }}
+      >
       <div className="w-full max-w-md">
         <div className="bg-gray-800 rounded-lg shadow-xl p-8">
           <div className="text-center mb-8">
@@ -118,5 +124,6 @@ export default function Home() {
         </div>
       </div>
     </div>
+    </>
   );
 }

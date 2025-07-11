@@ -63,6 +63,7 @@ export class DatabaseService {
           name: exercise.name as string,
           sets: exercise.sets as number,
           reps: exercise.reps as number,
+          repsPerSet: (exercise.reps_per_set as number[]) || undefined,
           weight: exercise.weight as number | undefined,
           notes: exercise.notes as string | undefined,
           completedSets: (exercise.completed_sets as boolean[]) || Array(exercise.sets as number).fill(false)
@@ -130,6 +131,7 @@ export class DatabaseService {
           name: exercise.name,
           sets: exercise.sets,
           reps: exercise.reps,
+          reps_per_set: exercise.repsPerSet || null,
           weight: exercise.weight,
           notes: exercise.notes,
           completed_sets: exercise.completedSets || Array(exercise.sets).fill(false)

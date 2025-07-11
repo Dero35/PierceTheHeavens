@@ -31,6 +31,7 @@ CREATE TABLE exercises (
     name TEXT NOT NULL,
     sets INTEGER NOT NULL,
     reps INTEGER NOT NULL,
+    reps_per_set INTEGER[] DEFAULT NULL, -- Individual reps for each set
     weight DECIMAL(5,2), -- in kg
     notes TEXT,
     completed_sets BOOLEAN[] DEFAULT ARRAY[]::BOOLEAN[],

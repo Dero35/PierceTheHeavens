@@ -2,7 +2,8 @@ export type Exercise = {
   id: string;
   name: string;
   sets: number;
-  reps: number;
+  reps: number; // Default reps per set (for backward compatibility)
+  repsPerSet?: number[]; // Individual reps for each set
   weight?: number;
   notes?: string;
   completedSets?: boolean[]; // Track which sets are completed

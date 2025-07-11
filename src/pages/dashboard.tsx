@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
+import Head from "next/head";
 import { Geist } from "next/font/google";
 import { Workout, User } from "../types";
 import { dbService } from "../lib/database";
@@ -109,6 +110,7 @@ export default function Dashboard() {
 
   const handleEditWorkout = (workout: Workout) => {
     setEditingWorkout(workout);
+    setSelectedDate(workout.date); // Set the selected date to the workout's date
     setActiveTab('workout');
   };
 
@@ -155,12 +157,17 @@ export default function Dashboard() {
   };
 
   return (
-    <div 
-      className={`${geistSans.className} min-h-screen bg-gray-900 text-white`}
-      style={{
-        minHeight: '100vh'
-      }}
-    >
+    <>
+      <Head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+        <title>Dashboard - Pierce The Heavens</title>
+      </Head>
+      <div 
+        className={`${geistSans.className} min-h-screen bg-gray-900 text-white`}
+        style={{
+          minHeight: '100vh'
+        }}
+      >
       {/* Header */}
       <header 
         className="bg-gray-800 shadow-lg"
@@ -294,5 +301,6 @@ export default function Dashboard() {
         )}
       </main>
     </div>
+    </>
   );
 }

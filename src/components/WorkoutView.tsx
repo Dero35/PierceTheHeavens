@@ -158,8 +158,17 @@ export default function WorkoutView({ workout, onUpdate, onEdit, onClose }: Work
                     <div>
                       <h4 className="font-medium text-white text-lg">{exercise.name}</h4>
                       <p className="text-gray-400 text-sm">
-                        {exercise.sets} sets × {exercise.reps} reps
-                        {exercise.weight && ` @ ${exercise.weight}kg`}
+                        {exercise.repsPerSet && exercise.repsPerSet.length > 0 ? (
+                          <>
+                            {exercise.sets} sets: {exercise.repsPerSet.join(', ')} reps
+                            {exercise.weight && ` @ ${exercise.weight}kg`}
+                          </>
+                        ) : (
+                          <>
+                            {exercise.sets} sets × {exercise.reps} reps
+                            {exercise.weight && ` @ ${exercise.weight}kg`}
+                          </>
+                        )}
                       </p>
                     </div>
                     <div className="text-right">
@@ -186,7 +195,11 @@ export default function WorkoutView({ workout, onUpdate, onEdit, onClose }: Work
                       >
                         <div className="text-center">
                           <div className="text-xs mb-1">Set {setIndex + 1}</div>
-                          <div className="text-sm font-medium">{exercise.reps} reps</div>
+                          <div className="text-sm font-medium">
+                            {exercise.repsPerSet && exercise.repsPerSet[setIndex] 
+                              ? exercise.repsPerSet[setIndex] 
+                              : exercise.reps} reps
+                          </div>
                           {exercise.weight && (
                             <div className="text-xs text-gray-300">{exercise.weight}kg</div>
                           )}

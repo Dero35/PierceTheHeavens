@@ -87,8 +87,17 @@ export default function WorkoutList({ workouts, onEdit, onDelete }: WorkoutListP
                     <div className="flex items-center justify-between mb-2">
                       <h5 className="font-medium text-white">{exercise.name}</h5>
                       <div className="text-sm text-gray-400">
-                        {exercise.sets} × {exercise.reps}
-                        {exercise.weight && ` @ ${exercise.weight}kg`}
+                        {exercise.repsPerSet && exercise.repsPerSet.length > 0 ? (
+                          <>
+                            {exercise.sets} sets: {exercise.repsPerSet.join(', ')} reps
+                            {exercise.weight && ` @ ${exercise.weight}kg`}
+                          </>
+                        ) : (
+                          <>
+                            {exercise.sets} × {exercise.reps}
+                            {exercise.weight && ` @ ${exercise.weight}kg`}
+                          </>
+                        )}
                       </div>
                     </div>
                     {exercise.notes && (

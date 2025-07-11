@@ -54,9 +54,23 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
       if (exercise.id === id) {
         const updatedExercise = { ...exercise, ...updates };
         
-        // If sets number changed, update completedSets array
+        // If sets number changed, update completedSets array and repsPerSet array
         if (updates.sets !== undefined && updates.sets !== exercise.sets) {
           updatedExercise.completedSets = Array(updates.sets).fill(false);
+          // Initialize repsPerSet with default reps if it doesn't exist
+          if (updatedExercise.repsPerSet) {
+            // Adjust existing repsPerSet array
+            if (updates.sets > exercise.sets) {
+              // Add new sets with default reps
+              updatedExercise.repsPerSet = [
+                ...updatedExercise.repsPerSet,
+                ...Array(updates.sets - exercise.sets).fill(updatedExercise.reps)
+              ];
+            } else {
+              // Remove excess sets
+              updatedExercise.repsPerSet = updatedExercise.repsPerSet.slice(0, updates.sets);
+            }
+          }
         }
         
         return updatedExercise;
@@ -69,6 +83,27 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
     setExercises(exercises.filter(exercise => exercise.id !== id));
   };
 
+  const enableIndividualReps = (exerciseId: string) => {
+    const exercise = exercises.find(ex => ex.id === exerciseId);
+    if (exercise) {
+      const repsPerSet = Array(exercise.sets).fill(exercise.reps);
+      updateExercise(exerciseId, { repsPerSet });
+    }
+  };
+
+  const disableIndividualReps = (exerciseId: string) => {
+    updateExercise(exerciseId, { repsPerSet: undefined });
+  };
+
+  const updateIndividualReps = (exerciseId: string, setIndex: number, reps: number) => {
+    const exercise = exercises.find(ex => ex.id === exerciseId);
+    if (exercise && exercise.repsPerSet) {
+      const newRepsPerSet = [...exercise.repsPerSet];
+      newRepsPerSet[setIndex] = reps;
+      updateExercise(exerciseId, { repsPerSet: newRepsPerSet });
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -79,7 +114,7 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
 
     const workout: Workout = {
       id: editingWorkout?.id || generateUUID(),
-      date: selectedDate || new Date().toISOString().split('T')[0],
+      date: editingWorkout?.date || selectedDate || new Date().toISOString().split('T')[0],
       name: workoutName,
       exercises: exercises.filter(ex => ex.name.trim() !== '').map(ex => ({
         ...ex,
@@ -99,7 +134,7 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
     setDuration('');
   };
 
-  const currentDate = selectedDate || new Date().toISOString().split('T')[0];
+  const currentDate = editingWorkout?.date || selectedDate || new Date().toISOString().split('T')[0];
 
   return (
     <div className="bg-gray-800 rounded-lg p-6">
@@ -181,14 +216,41 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
                   </div>
 
                   <div>
-                    <label className="block text-xs text-gray-400 mb-1">Reps</label>
-                    <input
-                      type="number"
-                      value={exercise.reps}
-                      onChange={(e) => updateExercise(exercise.id, { reps: parseInt(e.target.value) || 1 })}
-                      className="w-full px-3 py-2 bg-gray-600 border border-gray-500 rounded text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      min="1"
-                    />
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="block text-xs text-gray-400">Reps</label>
+                      <button
+                        type="button"
+                        onClick={() => exercise.repsPerSet ? disableIndividualReps(exercise.id) : enableIndividualReps(exercise.id)}
+                        className="text-xs text-blue-400 hover:text-blue-300 transition-colors"
+                      >
+                        {exercise.repsPerSet ? 'Use same reps' : 'Individual sets'}
+                      </button>
+                    </div>
+                    
+                    {exercise.repsPerSet ? (
+                      <div className="space-y-1">
+                        {exercise.repsPerSet.map((reps, setIndex) => (
+                          <div key={setIndex} className="flex items-center space-x-2">
+                            <span className="text-xs text-gray-400 w-8">Set {setIndex + 1}:</span>
+                            <input
+                              type="number"
+                              value={reps}
+                              onChange={(e) => updateIndividualReps(exercise.id, setIndex, parseInt(e.target.value) || 1)}
+                              className="flex-1 px-2 py-1 bg-gray-600 border border-gray-500 rounded text-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+                              min="1"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <input
+                        type="number"
+                        value={exercise.reps}
+                        onChange={(e) => updateExercise(exercise.id, { reps: parseInt(e.target.value) || 1 })}
+                        className="w-full px-3 py-2 bg-gray-600 border border-gray-500 rounded text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        min="1"
+                      />
+                    )}
                   </div>
 
                   <div>
