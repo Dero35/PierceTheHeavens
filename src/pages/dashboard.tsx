@@ -202,7 +202,7 @@ export default function Dashboard() {
               <img 
                 src="/logo.png" 
                 alt="Pierce The Heavens Logo" 
-                className="w-8 h-8 mr-3"
+                className="w-8 h-8 mr-2"
               />
               <h1 className="text-2xl font-bold">Pierce The Heavens</h1>
             </div>

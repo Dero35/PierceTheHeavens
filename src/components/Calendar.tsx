@@ -21,7 +21,9 @@ export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWork
   };
 
   const getFirstDayOfMonth = (date: Date) => {
-    return new Date(date.getFullYear(), date.getMonth(), 1).getDay();
+    const firstDay = new Date(date.getFullYear(), date.getMonth(), 1).getDay();
+    // Adjust for Monday start: Monday = 0, Tuesday = 1, ..., Sunday = 6
+    return firstDay === 0 ? 6 : firstDay - 1;
   };
 
   const formatDate = (year: number, month: number, day: number) => {
@@ -51,8 +53,10 @@ export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWork
   const getCurrentWeekDays = () => {
     const today = new Date(currentDate);
     const dayOfWeek = today.getDay(); // 0 = Sunday, 1 = Monday, etc.
+    // Adjust for Monday start: Monday = 0, Tuesday = 1, ..., Sunday = 6
+    const adjustedDayOfWeek = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
     const startOfWeek = new Date(today);
-    startOfWeek.setDate(today.getDate() - dayOfWeek);
+    startOfWeek.setDate(today.getDate() - adjustedDayOfWeek);
     
     const weekDays = [];
     for (let i = 0; i < 7; i++) {
@@ -66,7 +70,7 @@ export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWork
 
   const renderMobileWeekView = () => {
     const weekDays = getCurrentWeekDays();
-    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     
     return (
       <div className="space-y-2">
@@ -147,7 +151,7 @@ export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWork
     const firstDay = getFirstDayOfMonth(currentDate);
     
     const days = [];
-    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
     // Day headers
     for (let i = 0; i < dayNames.length; i++) {

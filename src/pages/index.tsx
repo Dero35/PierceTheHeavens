@@ -57,7 +57,7 @@ export default function Home() {
               <img 
                 src="/logo.png" 
                 alt="Pierce The Heavens Logo" 
-                className="w-12 h-12 mr-3"
+                className="w-12 h-12 mr-2"
               />
               <h1 className="text-3xl font-bold text-white">
                 Pierce The Heavens

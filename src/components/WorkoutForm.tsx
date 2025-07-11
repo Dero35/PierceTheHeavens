@@ -36,6 +36,13 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
     });
   };
 
+  // Helper function to parse and validate numeric input
+  const parseNumericInput = (value: string, defaultValue: number | undefined = 1, allowFloat: boolean = false): number | undefined => {
+    if (value === '') return defaultValue;
+    const parsed = allowFloat ? parseFloat(value) : parseInt(value);
+    return isNaN(parsed) || parsed <= 0 ? defaultValue : parsed;
+  };
+
   const addExercise = () => {
     const newExercise: Exercise = {
       id: generateUUID(),
@@ -120,7 +127,7 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
         ...ex,
         completedSets: ex.completedSets || Array(ex.sets).fill(false)
       })),
-      duration: duration ? parseInt(duration) : undefined,
+      duration: duration ? parseNumericInput(duration, undefined) : undefined,
       notes: notes || undefined,
       isCompleted: false
     };
@@ -207,11 +214,11 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
                   <div>
                     <label className="block text-xs text-gray-400 mb-1">Sets</label>
                     <input
-                      type="number"
+                      type="text"
                       value={exercise.sets}
-                      onChange={(e) => updateExercise(exercise.id, { sets: parseInt(e.target.value) || 1 })}
+                      onChange={(e) => updateExercise(exercise.id, { sets: parseNumericInput(e.target.value, 1) || 1 })}
                       className="w-full px-3 py-2 bg-gray-600 border border-gray-500 rounded text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      min="1"
+                      placeholder="1"
                     />
                   </div>
 
@@ -233,22 +240,22 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
                           <div key={setIndex} className="flex items-center space-x-2">
                             <span className="text-xs text-gray-400 w-8">Set {setIndex + 1}:</span>
                             <input
-                              type="number"
+                              type="text"
                               value={reps}
-                              onChange={(e) => updateIndividualReps(exercise.id, setIndex, parseInt(e.target.value) || 1)}
+                              onChange={(e) => updateIndividualReps(exercise.id, setIndex, parseNumericInput(e.target.value, 1) || 1)}
                               className="flex-1 px-2 py-1 bg-gray-600 border border-gray-500 rounded text-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
-                              min="1"
+                              placeholder="1"
                             />
                           </div>
                         ))}
                       </div>
                     ) : (
                       <input
-                        type="number"
+                        type="text"
                         value={exercise.reps}
-                        onChange={(e) => updateExercise(exercise.id, { reps: parseInt(e.target.value) || 1 })}
+                        onChange={(e) => updateExercise(exercise.id, { reps: parseNumericInput(e.target.value, 1) || 1 })}
                         className="w-full px-3 py-2 bg-gray-600 border border-gray-500 rounded text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        min="1"
+                        placeholder="1"
                       />
                     )}
                   </div>
@@ -256,12 +263,21 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
                   <div>
                     <label className="block text-xs text-gray-400 mb-1">Weight (kg)</label>
                     <input
-                      type="number"
+                      type="text"
                       value={exercise.weight || ''}
-                      onChange={(e) => updateExercise(exercise.id, { weight: e.target.value ? parseFloat(e.target.value) : undefined })}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (value === '') {
+                          updateExercise(exercise.id, { weight: undefined });
+                        } else {
+                          const parsed = parseFloat(value);
+                          if (!isNaN(parsed) && parsed > 0) {
+                            updateExercise(exercise.id, { weight: parsed });
+                          }
+                        }
+                      }}
                       className="w-full px-3 py-2 bg-gray-600 border border-gray-500 rounded text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                       placeholder="Optional"
-                      step="0.5"
                     />
                   </div>
                 </div>
@@ -296,12 +312,11 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
               Duration (minutes)
             </label>
             <input
-              type="number"
+              type="text"
               value={duration}
               onChange={(e) => setDuration(e.target.value)}
               className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder="Optional"
-              min="1"
             />
           </div>
 
