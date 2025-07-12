@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { VaultEntry } from "../types";
+import { sanitizeSearchQuery } from "../lib/security";
 
 interface VaultProps {
   vaultEntries: VaultEntry[];
@@ -17,14 +18,17 @@ export default function Vault({ vaultEntries, onEntryView }: VaultProps) {
   useEffect(() => {
     let filtered = vaultEntries;
 
-    // Filter by search term
+    // Filter by search term with sanitization
     if (searchTerm) {
-      filtered = filtered.filter(entry =>
-        entry.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        entry.content.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        entry.creator.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        entry.tags?.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()))
-      );
+      const sanitizedSearch = sanitizeSearchQuery(searchTerm);
+      if (sanitizedSearch) {
+        filtered = filtered.filter(entry =>
+          entry.title.toLowerCase().includes(sanitizedSearch.toLowerCase()) ||
+          entry.content.toLowerCase().includes(sanitizedSearch.toLowerCase()) ||
+          entry.creator.toLowerCase().includes(sanitizedSearch.toLowerCase()) ||
+          entry.tags?.some(tag => tag.toLowerCase().includes(sanitizedSearch.toLowerCase()))
+        );
+      }
     }
 
     // Filter by category

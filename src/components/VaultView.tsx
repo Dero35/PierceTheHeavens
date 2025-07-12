@@ -1,4 +1,5 @@
 import { VaultEntry } from "../types";
+import { sanitizeContent } from "../lib/security";
 
 interface VaultViewProps {
   entry: VaultEntry;
@@ -17,8 +18,11 @@ export default function VaultView({ entry, onClose }: VaultViewProps) {
   };
 
   const formatContent = (content: string) => {
+    // Sanitize content first
+    const sanitizedContent = sanitizeContent(content);
+    
     // Split content by double newlines to create paragraphs
-    const paragraphs = content.split('\n\n');
+    const paragraphs = sanitizedContent.split('\n\n');
     return paragraphs.map((paragraph, index) => {
       // Handle single newlines within paragraphs as line breaks
       const lines = paragraph.split('\n');

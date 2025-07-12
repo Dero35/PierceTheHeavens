@@ -2,16 +2,26 @@ import { getSupabaseClient } from './supabase';
 import { localDbService } from './localDatabase';
 import { Workout, Exercise, VaultEntry } from '../types';
 import { authService } from './auth';
+import { RateLimiter } from './security';
 
 // Development mode toggle
 const isDevelopmentMode = process.env.NODE_ENV === 'development' && 
   process.env.NEXT_PUBLIC_USE_LOCAL_DB === 'true';
 
 export class DatabaseService {
+  private rateLimiter = new RateLimiter(60 * 1000, 50); // 50 requests per minute
+
   // Get the current user ID from the auth service
   private async getCurrentUserId(): Promise<string | null> {
     const user = await authService.getCurrentUser();
     return user?.id || null;
+  }
+
+  // Rate limiting check
+  private checkRateLimit(userId: string): void {
+    if (!this.rateLimiter.isAllowed(userId)) {
+      throw new Error('Rate limit exceeded. Please try again later.');
+    }
   }
 
   // Get the Supabase client only when needed
@@ -284,6 +294,9 @@ export class DatabaseService {
     }
 
     try {
+      // Basic rate limiting for anonymous requests
+      this.checkRateLimit('anonymous_vault_read');
+
       const { data: entries, error } = await this.supabase
         .from('vault_entries')
         .select('*')
@@ -318,6 +331,15 @@ export class DatabaseService {
     }
 
     try {
+      // Basic rate limiting
+      this.checkRateLimit('anonymous_vault_read');
+
+      // Validate ID format (should be UUID)
+      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      if (!uuidRegex.test(id)) {
+        throw new Error('Invalid entry ID format');
+      }
+
       const { data: entry, error } = await this.supabase
         .from('vault_entries')
         .select('*')
