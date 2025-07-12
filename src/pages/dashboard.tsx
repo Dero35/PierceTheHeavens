@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import Head from "next/head";
 import { Geist } from "next/font/google";
-import { Workout, User } from "../types";
+import { Workout, User, VaultEntry } from "../types";
 import { dbService } from "../lib/database";
 import { authService } from "../lib/auth";
 import Calendar from "../components/Calendar";
@@ -10,6 +10,8 @@ import WorkoutForm from "../components/WorkoutForm";
 import WorkoutList from "../components/WorkoutList";
 import WorkoutView from "../components/WorkoutView";
 import ClipboardStatus from "../components/ClipboardStatus";
+import Vault from "../components/Vault";
+import VaultView from "../components/VaultView";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -17,11 +19,13 @@ const geistSans = Geist({
 });
 
 export default function Dashboard() {
-  const [activeTab, setActiveTab] = useState<'calendar' | 'workout' | 'history'>('calendar');
+  const [activeTab, setActiveTab] = useState<'calendar' | 'workout' | 'history' | 'vault'>('calendar');
   const [workouts, setWorkouts] = useState<Workout[]>([]);
+  const [vaultEntries, setVaultEntries] = useState<VaultEntry[]>([]);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [editingWorkout, setEditingWorkout] = useState<Workout | null>(null);
   const [viewingWorkout, setViewingWorkout] = useState<Workout | null>(null);
+  const [viewingVaultEntry, setViewingVaultEntry] = useState<VaultEntry | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [user, setUser] = useState<User | null>(null);
   const router = useRouter();
@@ -65,6 +69,23 @@ export default function Dashboard() {
     };
 
     loadWorkouts();
+  }, [user]);
+
+  // Load vault entries when user is set
+  useEffect(() => {
+    const loadVaultEntries = async () => {
+      if (user) {
+        try {
+          const vaultData = await dbService.getVaultEntries();
+          setVaultEntries(vaultData);
+        } catch (error) {
+          console.error('Failed to load vault entries:', error);
+          setVaultEntries([]);
+        }
+      }
+    };
+
+    loadVaultEntries();
   }, [user]);
 
   const loadWorkouts = async () => {
@@ -177,6 +198,10 @@ export default function Dashboard() {
     }
   };
 
+  const handleVaultEntryView = (entry: VaultEntry) => {
+    setViewingVaultEntry(entry);
+  };
+
   // Helper function to clean up workout form state
   const cleanupWorkoutForm = () => {
     setEditingWorkout(null);
@@ -184,7 +209,7 @@ export default function Dashboard() {
   };
 
   // Enhanced tab switching that cleans up workout form if needed
-  const handleTabSwitch = (tab: 'calendar' | 'workout' | 'history') => {
+  const handleTabSwitch = (tab: 'calendar' | 'workout' | 'history' | 'vault') => {
     // If switching away from workout tab, clean up
     if (activeTab === 'workout' && tab !== 'workout') {
       cleanupWorkoutForm();
@@ -302,6 +327,16 @@ export default function Dashboard() {
             >
               History
             </button>
+            <button
+              onClick={() => handleTabSwitch('vault')}
+              className={`flex-1 sm:flex-none py-4 px-2 sm:px-1 border-b-2 font-medium text-sm ${
+                activeTab === 'vault'
+                  ? 'border-blue-500 text-blue-400'
+                  : 'border-transparent text-gray-400 hover:text-white hover:border-gray-300'
+              }`}
+            >
+              Vault
+            </button>
           </div>
         </div>
       </nav>
@@ -344,6 +379,13 @@ export default function Dashboard() {
                 onDelete={handleDeleteWorkout}
               />
             )}
+            
+            {activeTab === 'vault' && (
+              <Vault
+                vaultEntries={vaultEntries}
+                onEntryView={handleVaultEntryView}
+              />
+            )}
           </>
         )}
         
@@ -353,6 +395,13 @@ export default function Dashboard() {
             onUpdate={handleWorkoutUpdate}
             onEdit={handleWorkoutEdit}
             onClose={() => setViewingWorkout(null)}
+          />
+        )}
+        
+        {viewingVaultEntry && (
+          <VaultView
+            entry={viewingVaultEntry}
+            onClose={() => setViewingVaultEntry(null)}
           />
         )}
       </main>

@@ -1,6 +1,6 @@
 import { getSupabaseClient } from './supabase';
 import { localDbService } from './localDatabase';
-import { Workout, Exercise } from '../types';
+import { Workout, Exercise, VaultEntry } from '../types';
 import { authService } from './auth';
 
 // Development mode toggle
@@ -272,6 +272,78 @@ export class DatabaseService {
     } catch (error) {
       console.error('Error creating user:', error);
       return false;
+    }
+  }
+
+  // Vault operations
+  async getVaultEntries(): Promise<VaultEntry[]> {
+    if (isDevelopmentMode) {
+      // For now, return empty array in development mode
+      // You can add local vault data later if needed
+      return [];
+    }
+
+    try {
+      const { data: entries, error } = await this.supabase
+        .from('vault_entries')
+        .select('*')
+        .eq('is_public', true)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('Error fetching vault entries from Supabase:', error);
+        return [];
+      }
+
+      return entries?.map(entry => ({
+        id: entry.id,
+        title: entry.title,
+        creator: entry.creator,
+        content: entry.content,
+        category: entry.category,
+        tags: entry.tags || [],
+        createdAt: entry.created_at,
+        updatedAt: entry.updated_at,
+        isPublic: entry.is_public
+      })) || [];
+    } catch (error) {
+      console.error('Unexpected error fetching vault entries:', error);
+      return [];
+    }
+  }
+
+  async getVaultEntryById(id: string): Promise<VaultEntry | null> {
+    if (isDevelopmentMode) {
+      return null;
+    }
+
+    try {
+      const { data: entry, error } = await this.supabase
+        .from('vault_entries')
+        .select('*')
+        .eq('id', id)
+        .eq('is_public', true)
+        .single();
+
+      if (error) {
+        console.error('Error fetching vault entry from Supabase:', error);
+        return null;
+      }
+
+      return entry ? {
+        id: entry.id,
+        title: entry.title,
+        creator: entry.creator,
+        content: entry.content,
+        category: entry.category,
+        tags: entry.tags || [],
+        createdAt: entry.created_at,
+        updatedAt: entry.updated_at,
+        isPublic: entry.is_public
+      } : null;
+    } catch (error) {
+      console.error('Unexpected error fetching vault entry:', error);
+      return null;
     }
   }
 

@@ -39,3 +39,16 @@ export type ClipboardData = {
   workouts: Workout[];
   copiedAt: string;
 };
+
+// Vault types for knowledge storage
+export type VaultEntry = {
+  id: string;
+  title: string;
+  creator: string;
+  content: string;
+  category?: string;
+  tags?: string[];
+  createdAt: string;
+  updatedAt: string;
+  isPublic?: boolean; // For future use if you want user-specific vs shared content
+};
