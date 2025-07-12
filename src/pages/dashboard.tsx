@@ -9,6 +9,7 @@ import Calendar from "../components/Calendar";
 import WorkoutForm from "../components/WorkoutForm";
 import WorkoutList from "../components/WorkoutList";
 import WorkoutView from "../components/WorkoutView";
+import ClipboardStatus from "../components/ClipboardStatus";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -144,6 +145,38 @@ export default function Dashboard() {
     setActiveTab('workout');
   };
 
+  const handlePasteWorkouts = async (pastedWorkouts: Workout[]) => {
+    try {
+      // Verify user authentication
+      if (!user) {
+        console.error('No user context for pasting workouts');
+        alert('Authentication error. Please refresh the page and try again.');
+        return;
+      }
+      
+      // Save each pasted workout to the database
+      for (const workout of pastedWorkouts) {
+        console.log('Saving pasted workout:', workout.name, 'with ID:', workout.id);
+        const success = await dbService.saveWorkout(workout);
+        if (!success) {
+          console.error('Failed to save pasted workout:', workout.name);
+          alert(`Failed to save workout "${workout.name}". Please try again.`);
+          return;
+        }
+      }
+      
+      // Refresh workouts from database
+      await loadWorkouts();
+      
+      // Success feedback
+      alert(`Successfully pasted ${pastedWorkouts.length} workout(s)!`);
+      console.log(`Successfully pasted ${pastedWorkouts.length} workout(s)`);
+    } catch (error) {
+      console.error('Error pasting workouts:', error);
+      alert('Failed to paste workouts. Please try again.');
+    }
+  };
+
   // Helper function to clean up workout form state
   const cleanupWorkoutForm = () => {
     setEditingWorkout(null);
@@ -210,6 +243,10 @@ export default function Dashboard() {
               {user && (
                 <span className="text-gray-400 text-sm sm:text-base hidden sm:block">Welcome, {user.name}</span>
               )}
+              
+              {/* Clipboard Status & Paste Button */}
+              <ClipboardStatus onPaste={handlePasteWorkouts} />
+              
               <button 
                 onClick={handleLogout}
                 className="text-gray-400 hover:text-white transition-colors"
@@ -284,6 +321,7 @@ export default function Dashboard() {
                 onDateSelect={handleDateSelect}
                 onWorkoutView={handleWorkoutView}
                 onWorkoutSelect={handleEditWorkout}
+                onPasteWorkouts={handlePasteWorkouts}
               />
             )}
             

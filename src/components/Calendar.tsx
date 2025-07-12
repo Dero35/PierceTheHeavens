@@ -1,20 +1,45 @@
 import { useState } from "react";
 import { Workout } from "../types";
+import { workoutClipboard } from "../lib/workoutClipboard";
 
 interface CalendarProps {
   workouts: Workout[];
   onDateSelect: (date: string) => void;
   onWorkoutView: (workout: Workout) => void;
   onWorkoutSelect: (workout: Workout) => void;
+  onPasteWorkouts?: (workouts: Workout[]) => void;
 }
 
-export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWorkoutSelect }: CalendarProps) {
+export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWorkoutSelect, onPasteWorkouts }: CalendarProps) {
   const [currentDate, setCurrentDate] = useState(new Date());
-  // Mobile view state for potential future mobile-specific features
-  // const [isMobileView, setIsMobileView] = useState(false);
 
-  // Check if we're on mobile (this will be handled by CSS classes)
-  // But we'll create separate render functions for mobile and desktop
+  const handlePasteToDate = (date: string) => {
+    if (!workoutClipboard.hasClipboardData() || !onPasteWorkouts) return;
+    
+    const pastedWorkouts = workoutClipboard.pasteWorkouts(date);
+    if (pastedWorkouts.length > 0) {
+      onPasteWorkouts(pastedWorkouts);
+      // TODO: Replace with proper toast notification
+      alert(`Pasted ${pastedWorkouts.length} workout(s) to ${new Date(date).toLocaleDateString()}`);
+    }
+  };
+
+  const handleDateClick = (date: string) => {
+    const hasClipboard = workoutClipboard.hasClipboardData();
+    const existingWorkout = getWorkoutForDate(date);
+    
+    if (hasClipboard && !existingWorkout) {
+      // Show paste option if there's clipboard data and no existing workout
+      const clipboardSummary = workoutClipboard.getClipboardSummary();
+      if (confirm(`Paste "${clipboardSummary}" to ${new Date(date).toLocaleDateString()}?`)) {
+        handlePasteToDate(date);
+        return;
+      }
+    }
+    
+    // Default behavior - create new workout
+    onDateSelect(date);
+  };
 
   const getDaysInMonth = (date: Date) => {
     return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
@@ -85,7 +110,7 @@ export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWork
               className={`p-4 border border-gray-700 rounded-lg cursor-pointer hover:bg-gray-700 transition-colors ${
                 isToday ? 'bg-blue-900 border-blue-500' : 'bg-gray-800'
               }`}
-              onClick={() => onDateSelect(dateString)}
+              onClick={() => handleDateClick(dateString)}
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
@@ -179,7 +204,7 @@ export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWork
           className={`p-2 h-20 border border-gray-700 cursor-pointer hover:bg-gray-700 transition-colors ${
             isToday ? 'bg-blue-900 border-blue-500' : ''
           }`}
-          onClick={() => onDateSelect(dateString)}
+          onClick={() => handleDateClick(dateString)}
         >
           <div className="flex flex-col h-full">
             <span className={`text-sm ${isToday ? 'text-blue-300 font-bold' : 'text-white'}`}>
