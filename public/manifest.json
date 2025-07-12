@@ -39,5 +39,22 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "screenshots": [
+    {
+      "src": "/logo.png",
+      "type": "image/png",
+      "sizes": "390x844",
+      "form_factor": "narrow"
+    }
+  ],
+  "prefer_related_applications": false,
+  "scope": "/",
+  "lang": "en",
+  "version": "1.0.0",
+  "update_url": "/",
+  "related_applications": [],
+  "edge_side_panel": {
+    "preferred_width": 400
+  }
 }
