@@ -10,6 +10,50 @@ interface CalendarProps {
   onPasteWorkouts?: (workouts: Workout[]) => void;
 }
 
+// Workout type classification arrays
+const CARDIO_KEYWORDS = [
+  'cardio', 'running', 'cycling', 'swimming', 'hiit', 'aerobic',
+  'endurance', 'marathon', 'sprint', 'bike', 'treadmill', 'elliptical',
+  'rowing', 'dance', 'zumba', 'spin', 'crossfit', 'conditioning'
+];
+
+// Function to determine workout type based on title
+const getWorkoutType = (workoutName: string): 'strength' | 'cardio' => {
+  const lowerName = workoutName.toLowerCase();
+  
+  // Check for cardio keywords first
+  const hasCardioKeyword = CARDIO_KEYWORDS.some(keyword => lowerName.includes(keyword));
+  if (hasCardioKeyword) {
+    return 'cardio';
+  }
+  
+  // Default to strength training
+  return 'strength';
+};
+
+// Function to get workout colors based on completion status and type
+const getWorkoutColors = (workout: Workout) => {
+  if (workout.isCompleted) {
+    return {
+      bg: 'bg-green-600',
+      hover: 'hover:bg-green-500'
+    };
+  }
+  
+  const workoutType = getWorkoutType(workout.name);
+  if (workoutType === 'cardio') {
+    return {
+      bg: 'bg-blue-600',
+      hover: 'hover:bg-blue-500'
+    };
+  } else {
+    return {
+      bg: 'bg-red-600',
+      hover: 'hover:bg-red-500'
+    };
+  }
+};
+
 export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWorkoutSelect, onPasteWorkouts }: CalendarProps) {
   const [currentDate, setCurrentDate] = useState(new Date());
 
@@ -126,8 +170,8 @@ export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWork
                   {workout && (
                     <div className="flex-1">
                       <div
-                        className={`p-2 rounded-lg text-sm font-medium ${
-                          workout.isCompleted ? 'bg-green-600 text-white' : 'bg-orange-600 text-white'
+                        className={`p-2 rounded-lg text-sm font-medium text-white ${
+                          getWorkoutColors(workout).bg
                         }`}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -214,8 +258,8 @@ export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWork
               <div className="mt-1 flex-1 flex flex-col">
                 <div
                   className={`p-1 text-white text-xs rounded cursor-pointer mb-1 ${
-                    workout.isCompleted ? 'bg-green-600 hover:bg-green-500' : 'bg-orange-600 hover:bg-orange-500'
-                  }`}
+                    getWorkoutColors(workout).bg
+                  } ${getWorkoutColors(workout).hover}`}
                   onClick={(e) => {
                     e.stopPropagation();
                     onWorkoutView(workout);
@@ -328,17 +372,21 @@ export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWork
       </div>
 
       <div className="mt-4 text-sm text-gray-400">
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center space-x-4 flex-wrap">
           <div className="flex items-center">
             <div className="w-3 h-3 bg-green-600 rounded mr-2"></div>
-            Workout completed
+            Completed
           </div>
           <div className="flex items-center">
-            <div className="w-3 h-3 bg-orange-600 rounded mr-2"></div>
-            Workout scheduled
+            <div className="w-3 h-3 bg-red-600 rounded mr-2"></div>
+            Strength Training
           </div>
           <div className="flex items-center">
             <div className="w-3 h-3 bg-blue-600 rounded mr-2"></div>
+            Cardio
+          </div>
+          <div className="flex items-center">
+            <div className="w-3 h-3 bg-blue-900 rounded mr-2"></div>
             Today
           </div>
         </div>
