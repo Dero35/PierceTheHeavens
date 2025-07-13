@@ -1,12 +1,7 @@
 import { getSupabaseClient } from './supabase';
-import { localDbService } from './localDatabase';
 import { Workout, Exercise, VaultEntry } from '../types';
 import { authService } from './auth';
 import { RateLimiter } from './security';
-
-// Development mode toggle
-const isDevelopmentMode = process.env.NODE_ENV === 'development' && 
-  process.env.NEXT_PUBLIC_USE_LOCAL_DB === 'true';
 
 export class DatabaseService {
   private rateLimiter = new RateLimiter(60 * 1000, 50); // 50 requests per minute
@@ -29,17 +24,8 @@ export class DatabaseService {
     return getSupabaseClient();
   }
 
-  // Use local database in development mode if enabled
-  private get dbService(): DatabaseService | typeof localDbService {
-    return isDevelopmentMode ? localDbService : this;
-  }
-
   // Workout operations
   async getWorkouts(): Promise<Workout[]> {
-    if (isDevelopmentMode) {
-      return localDbService.getWorkouts();
-    }
-
     try {
       const currentUserId = await this.getCurrentUserId();
       if (!currentUserId) {
@@ -91,10 +77,6 @@ export class DatabaseService {
   }
 
   async saveWorkout(workout: Workout): Promise<boolean> {
-    if (isDevelopmentMode) {
-      return localDbService.saveWorkout(workout);
-    }
-
     try {
       const currentUserId = await this.getCurrentUserId();
       if (!currentUserId) {
@@ -170,10 +152,6 @@ export class DatabaseService {
   }
 
   async deleteWorkout(workoutId: string): Promise<boolean> {
-    if (isDevelopmentMode) {
-      return localDbService.deleteWorkout(workoutId);
-    }
-
     try {
       const currentUserId = await this.getCurrentUserId();
       if (!currentUserId) {
@@ -206,10 +184,6 @@ export class DatabaseService {
   }
 
   async updateWorkoutProgress(workoutId: string, exercises: Exercise[]): Promise<boolean> {
-    if (isDevelopmentMode) {
-      return localDbService.updateWorkoutProgress(workoutId, exercises);
-    }
-
     try {
       const currentUserId = await this.getCurrentUserId();
       if (!currentUserId) {
@@ -256,10 +230,6 @@ export class DatabaseService {
 
   // User operations
   async createUser(email: string): Promise<boolean> {
-    if (isDevelopmentMode) {
-      return true; // Skip user creation in local mode
-    }
-
     try {
       const currentUserId = await this.getCurrentUserId();
       if (!currentUserId) {
@@ -287,12 +257,6 @@ export class DatabaseService {
 
   // Vault operations
   async getVaultEntries(): Promise<VaultEntry[]> {
-    if (isDevelopmentMode) {
-      // For now, return empty array in development mode
-      // You can add local vault data later if needed
-      return [];
-    }
-
     try {
       // Basic rate limiting for anonymous requests
       this.checkRateLimit('anonymous_vault_read');
@@ -326,10 +290,6 @@ export class DatabaseService {
   }
 
   async getVaultEntryById(id: string): Promise<VaultEntry | null> {
-    if (isDevelopmentMode) {
-      return null;
-    }
-
     try {
       // Basic rate limiting
       this.checkRateLimit('anonymous_vault_read');
@@ -366,19 +326,6 @@ export class DatabaseService {
     } catch (error) {
       console.error('Unexpected error fetching vault entry:', error);
       return null;
-    }
-  }
-
-  // Development utilities
-  async clearAllData(): Promise<void> {
-    if (isDevelopmentMode) {
-      await localDbService.clearAllData();
-    }
-  }
-
-  async seedMockData(): Promise<void> {
-    if (isDevelopmentMode) {
-      await localDbService.seedMockData();
     }
   }
 }

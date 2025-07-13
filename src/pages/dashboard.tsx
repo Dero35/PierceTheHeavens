@@ -240,7 +240,7 @@ export default function Dashboard() {
         <title>Dashboard - Pierce The Heavens</title>
       </Head>
       <div 
-        className={`${geistSans.className} min-h-screen bg-gray-900 text-white`}
+        className={`${geistSans.className} min-h-screen bg-slate-900 text-white`}
         style={{
           minHeight: '100vh'
         }}

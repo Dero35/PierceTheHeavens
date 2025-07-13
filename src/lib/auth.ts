@@ -1,9 +1,5 @@
 import { User } from '../types';
-import { localDbService } from './localDatabase';
 import { getSupabaseClient } from './supabase';
-
-// Check if we're in local DB mode
-const isLocalDb = process.env.NEXT_PUBLIC_USE_LOCAL_DB === 'true';
 
 export class AuthService {
   private get supabase() {
@@ -12,10 +8,6 @@ export class AuthService {
 
   // Login user
   async login(email: string, password: string): Promise<User | null> {
-    if (isLocalDb) {
-      return await localDbService.loginUser(email, password);
-    }
-    
     // Supabase authentication with custom password check
     try {
       const { data: users, error } = await this.supabase
@@ -54,10 +46,6 @@ export class AuthService {
 
   // Create new user
   async createUser(email: string, name: string, password: string): Promise<User | null> {
-    if (isLocalDb) {
-      return await localDbService.createUser(email, name, password);
-    }
-    
     // Supabase user creation
     try {
       const { data, error } = await this.supabase
@@ -87,10 +75,6 @@ export class AuthService {
 
   // Get current user
   async getCurrentUser(): Promise<User | null> {
-    if (isLocalDb) {
-      return await localDbService.getCurrentUser();
-    }
-    
     // Get user from localStorage for this demo
     try {
       const userStr = localStorage.getItem('currentUser');
@@ -106,11 +90,6 @@ export class AuthService {
 
   // Logout user
   async logout(): Promise<void> {
-    if (isLocalDb) {
-      await localDbService.logout();
-      return;
-    }
-    
     // Clear user session
     localStorage.removeItem('currentUser');
   }

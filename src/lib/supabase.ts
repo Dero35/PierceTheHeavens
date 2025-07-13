@@ -14,12 +14,6 @@ const createSupabaseClient = () => {
 
 // Export a function that creates the client only when needed
 export const getSupabaseClient = () => {
-  const isLocalDb = process.env.NEXT_PUBLIC_USE_LOCAL_DB === 'true';
-  
-  if (isLocalDb) {
-    throw new Error('Supabase client should not be used in local DB mode');
-  }
-  
   return createSupabaseClient();
 };
 

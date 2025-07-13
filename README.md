@@ -2,14 +2,15 @@
 
 <div align="center">
 
-![Next.js](https://img.shields.io/badge/Next.js-14-black?style=for-the-badge&logo=next.js)
-![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-15.3.5-black?style=for-the-badge&logo=next.js)
+![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
 
-**A modern, responsive workout tracking web application with multi-user support and flexible database options**
+**A modern, responsive workout tracking web application with multi-user support, flexible database options, and comprehensive fitness education**
 
-[🚀 Live Demo](#) • [📖 Documentation](#-features) • [🧪 Local Testing](LOCAL_TESTING_GUIDE.md) • [🚀 Deployment Guide](DEPLOYMENT_GUIDE.md)
+[🚀 Live Demo](#) • [📖 Documentation](#-features) • [📊 Project Status](PROJECT_STATUS.md) • [🧪 Local Testing](LOCAL_TESTING_GUIDE.md) • [🚀 Deployment Guide](DEPLOYMENT_GUIDE.md)
 
 </div>
 
@@ -19,10 +20,23 @@
 
 ### 🏋️ **Workout Management**
 - **Calendar Integration** - Visual workout planning with mobile-responsive design
-- **Exercise Tracking** - Detailed sets, reps, and weight tracking (kg units)
+- **Exercise Tracking** - Detailed sets, reps, and weight tracking with flexible text input
+- **Drag & Drop Exercises** - Reorder exercises within workouts with intuitive interface
+- **Individual Set Tracking** - Mark each set as completed with visual feedback
 - **Progress Monitoring** - Real-time completion tracking with visual feedback
 - **Workout History** - Complete workout log with notes and duration
 - **Custom Workouts** - Create personalized workout routines
+- **Exercise Clipboard** - Copy exercises between workouts for efficiency
+
+### 📚 **Knowledge Vault System**
+- **Fitness Mastery Guide** - Comprehensive educational content covering:
+  - Goal Setting with SMART framework
+  - Discipline Building through Structure
+  - Sustainable Training and Nutrition Routines
+  - Nutrition and Calorie Management
+  - Calisthenics Mastery (Muscle-Up Journey)
+- **Content Management** - Organized vault entries with rich text display
+- **Educational Resources** - Step-by-step guides for fitness success
 
 ### 👥 **Multi-User Support**
 - **Secure Authentication** - Password-based login system
@@ -277,20 +291,29 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ### Completed ✅
 - Multi-user authentication system
 - Workout tracking with exercises and sets
-- Calendar integration
+- Calendar integration with mobile responsiveness
 - Local and remote database support
-- Responsive mobile design
+- Drag & drop exercise reordering
+- Individual set completion tracking
+- Exercise clipboard for copying between workouts
+- Comprehensive fitness mastery guide in vault system
+- Flexible exercise tracking (sets, reps, weight with text input)
 - Comprehensive testing interface
 
-### Planned 🚧
-- [ ] Workout templates and sharing
-- [ ] Progress analytics and charts
-- [ ] Social features (workout sharing)
-- [ ] Export/import workout data
-- [ ] Advanced exercise library
-- [ ] Workout reminders and notifications
-- [ ] Dark mode theme
-- [ ] Progressive Web App (PWA) support
+### In Progress 🚧
+- Progress analytics dashboard
+- Workout templates system
+- Enhanced documentation and guides
+
+### Planned 🔮
+- [ ] **Progress Analytics** - Visual charts for workout frequency and strength progression
+- [ ] **Workout Templates** - Pre-built programs based on vault content
+- [ ] **Achievement System** - Gamification with badges and milestones
+- [ ] **Enhanced Exercise Library** - Detailed exercise database with instructions
+- [ ] **Social Features** - Workout sharing and community challenges
+- [ ] **Nutrition Tracking** - Integration with vault nutrition content
+- [ ] **Mobile PWA** - Offline support and push notifications
+- [ ] **Advanced Analytics** - Body measurements and progress photos
 
 ---
 
