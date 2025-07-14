@@ -6,6 +6,11 @@ import { RateLimiter } from './security';
 export class DatabaseService {
   private rateLimiter = new RateLimiter(60 * 1000, 50); // 50 requests per minute
 
+  // Check if we should use local storage
+  private get useLocalDB(): boolean {
+    return process.env.NEXT_PUBLIC_USE_LOCAL_DB === 'true';
+  }
+
   // Get the current user ID from the auth service
   private async getCurrentUserId(): Promise<string | null> {
     const user = await authService.getCurrentUser();
@@ -24,6 +29,31 @@ export class DatabaseService {
     return getSupabaseClient();
   }
 
+  // Local storage helpers
+  private getLocalStorageKey(type: string, userId?: string): string {
+    return `pierceTheHeavens_${type}${userId ? `_${userId}` : ''}`;
+  }
+
+  private getFromLocalStorage<T>(key: string): T[] {
+    if (typeof window === 'undefined') return [];
+    try {
+      const data = localStorage.getItem(key);
+      return data ? JSON.parse(data) : [];
+    } catch (error) {
+      console.error('Error reading from localStorage:', error);
+      return [];
+    }
+  }
+
+  private saveToLocalStorage<T>(key: string, data: T[]): void {
+    if (typeof window === 'undefined') return;
+    try {
+      localStorage.setItem(key, JSON.stringify(data));
+    } catch (error) {
+      console.error('Error saving to localStorage:', error);
+    }
+  }
+
   // Workout operations
   async getWorkouts(): Promise<Workout[]> {
     try {
@@ -31,6 +61,12 @@ export class DatabaseService {
       if (!currentUserId) {
         console.error('No authenticated user found');
         return [];
+      }
+
+      // Use local storage if configured
+      if (this.useLocalDB) {
+        const key = this.getLocalStorageKey('workouts', currentUserId);
+        return this.getFromLocalStorage<Workout>(key);
       }
 
       const { data: workouts, error } = await this.supabase
@@ -82,6 +118,22 @@ export class DatabaseService {
       if (!currentUserId) {
         console.error('No authenticated user found');
         return false;
+      }
+
+      // Use local storage if configured
+      if (this.useLocalDB) {
+        const key = this.getLocalStorageKey('workouts', currentUserId);
+        const workouts = this.getFromLocalStorage<Workout>(key);
+        const existingIndex = workouts.findIndex(w => w.id === workout.id);
+        
+        if (existingIndex >= 0) {
+          workouts[existingIndex] = workout;
+        } else {
+          workouts.push(workout);
+        }
+        
+        this.saveToLocalStorage(key, workouts);
+        return true;
       }
 
       // First, save or update the workout

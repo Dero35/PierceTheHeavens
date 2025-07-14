@@ -42,7 +42,7 @@ export default function Home() {
         <title>Login - Pierce The Heavens</title>
       </Head>
       <div
-        className={`${geistSans.className} min-h-screen bg-slate-900 flex items-center justify-center p-4`}
+        className={`${geistSans.className} min-h-screen bg-gray-900 flex items-center justify-center p-4`}
         style={{
           paddingTop: `max(1rem, env(safe-area-inset-top))`,
           paddingLeft: `max(1rem, env(safe-area-inset-left))`,

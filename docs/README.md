@@ -32,8 +32,7 @@
 - **Fitness Mastery Guide** - Comprehensive educational content covering:
   - Goal Setting with SMART framework
   - Discipline Building through Structure
-  - Sustainable Training and Nutrition Routines
-  - Nutrition and Calorie Management
+  - Sustainable Training Routines
   - Calisthenics Mastery (Muscle-Up Journey)
 - **Content Management** - Organized vault entries with rich text display
 - **Educational Resources** - Step-by-step guides for fitness success
@@ -112,6 +111,12 @@ npm run dev
 - ✅ Mobile responsiveness
 
 For detailed testing instructions, see [Local Testing Guide](LOCAL_TESTING_GUIDE.md).
+
+---
+
+## 🎯 Latest Updates (July 2025)
+
+### ✅ Nutrition Tracking Feature - REMOVED
 
 ---
 
@@ -311,7 +316,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - [ ] **Achievement System** - Gamification with badges and milestones
 - [ ] **Enhanced Exercise Library** - Detailed exercise database with instructions
 - [ ] **Social Features** - Workout sharing and community challenges
-- [ ] **Nutrition Tracking** - Integration with vault nutrition content
 - [ ] **Mobile PWA** - Offline support and push notifications
 - [ ] **Advanced Analytics** - Body measurements and progress photos
 

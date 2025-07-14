@@ -21,19 +21,19 @@ export default function ClipboardStatus({ onPaste }: ClipboardStatusProps) {
     };
 
     updateClipboardStatus();
-
-    // Set up interval to periodically check clipboard status
-    const interval = setInterval(updateClipboardStatus, 1000);
-
-    return () => clearInterval(interval);
+    // Removed interval - no longer polls every second
   }, []);
 
   const handlePaste = () => {
+    // Calculate date only when button is clicked, not during render
     const today = new Date().toISOString().split('T')[0];
     const pastedWorkouts = workoutClipboard.pasteWorkouts(today);
     
     if (pastedWorkouts.length > 0) {
       onPaste(pastedWorkouts);
+      // Update clipboard status after pasting
+      setHasClipboard(workoutClipboard.hasClipboardData());
+      setClipboardSummary(workoutClipboard.getClipboardSummary());
     }
   };
 
