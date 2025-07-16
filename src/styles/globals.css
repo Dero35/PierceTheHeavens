@@ -51,3 +51,21 @@ input, textarea, select {
     -webkit-overflow-scrolling: touch;
   }
 }
+
+/* Custom scrollbar styling for mobile navbar */
+.overflow-x-auto {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* Internet Explorer 10+ */
+}
+
+.overflow-x-auto::-webkit-scrollbar {
+  display: none; /* WebKit */
+}
+
+/* Smooth scrolling for mobile navbar */
+@media (max-width: 640px) {
+  .overflow-x-auto {
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+  }
+}

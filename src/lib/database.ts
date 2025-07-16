@@ -1,15 +1,10 @@
 import { getSupabaseClient } from './supabase';
-import { Workout, Exercise, VaultEntry } from '../types';
+import { Workout, Exercise, VaultEntry, NutritionProfile, NutritionEntry, WeeklyNutritionSummary } from '../types';
 import { authService } from './auth';
 import { RateLimiter } from './security';
 
 export class DatabaseService {
   private rateLimiter = new RateLimiter(60 * 1000, 50); // 50 requests per minute
-
-  // Check if we should use local storage
-  private get useLocalDB(): boolean {
-    return process.env.NEXT_PUBLIC_USE_LOCAL_DB === 'true';
-  }
 
   // Get the current user ID from the auth service
   private async getCurrentUserId(): Promise<string | null> {
@@ -29,31 +24,6 @@ export class DatabaseService {
     return getSupabaseClient();
   }
 
-  // Local storage helpers
-  private getLocalStorageKey(type: string, userId?: string): string {
-    return `pierceTheHeavens_${type}${userId ? `_${userId}` : ''}`;
-  }
-
-  private getFromLocalStorage<T>(key: string): T[] {
-    if (typeof window === 'undefined') return [];
-    try {
-      const data = localStorage.getItem(key);
-      return data ? JSON.parse(data) : [];
-    } catch (error) {
-      console.error('Error reading from localStorage:', error);
-      return [];
-    }
-  }
-
-  private saveToLocalStorage<T>(key: string, data: T[]): void {
-    if (typeof window === 'undefined') return;
-    try {
-      localStorage.setItem(key, JSON.stringify(data));
-    } catch (error) {
-      console.error('Error saving to localStorage:', error);
-    }
-  }
-
   // Workout operations
   async getWorkouts(): Promise<Workout[]> {
     try {
@@ -61,12 +31,6 @@ export class DatabaseService {
       if (!currentUserId) {
         console.error('No authenticated user found');
         return [];
-      }
-
-      // Use local storage if configured
-      if (this.useLocalDB) {
-        const key = this.getLocalStorageKey('workouts', currentUserId);
-        return this.getFromLocalStorage<Workout>(key);
       }
 
       const { data: workouts, error } = await this.supabase
@@ -118,22 +82,6 @@ export class DatabaseService {
       if (!currentUserId) {
         console.error('No authenticated user found');
         return false;
-      }
-
-      // Use local storage if configured
-      if (this.useLocalDB) {
-        const key = this.getLocalStorageKey('workouts', currentUserId);
-        const workouts = this.getFromLocalStorage<Workout>(key);
-        const existingIndex = workouts.findIndex(w => w.id === workout.id);
-        
-        if (existingIndex >= 0) {
-          workouts[existingIndex] = workout;
-        } else {
-          workouts.push(workout);
-        }
-        
-        this.saveToLocalStorage(key, workouts);
-        return true;
       }
 
       // First, save or update the workout
@@ -378,6 +326,289 @@ export class DatabaseService {
     } catch (error) {
       console.error('Unexpected error fetching vault entry:', error);
       return null;
+    }
+  }
+
+  // Nutrition operations
+  async getNutritionProfile(): Promise<NutritionProfile | null> {
+    try {
+      const currentUserId = await this.getCurrentUserId();
+      if (!currentUserId) {
+        console.error('No authenticated user found');
+        return null;
+      }
+
+      const { data: profile, error } = await this.supabase
+        .from('nutrition_profiles')
+        .select('*')
+        .eq('user_id', currentUserId)
+        .single();
+
+      if (error) {
+        // If no profile exists, create a default one
+        if (error.code === 'PGRST116') {
+          return await this.createDefaultNutritionProfile();
+        }
+        throw error;
+      }
+
+      return {
+        id: profile.id,
+        userId: profile.user_id,
+        dailyCaloriesGoal: profile.daily_calories_goal,
+        dailyProteinGoal: profile.daily_protein_goal,
+        dailyFatsGoal: profile.daily_fats_goal,
+        dailyCarbsGoal: profile.daily_carbs_goal,
+        createdAt: profile.created_at,
+        updatedAt: profile.updated_at
+      };
+    } catch (error) {
+      console.error('Error fetching nutrition profile:', error);
+      return null;
+    }
+  }
+
+  async createDefaultNutritionProfile(): Promise<NutritionProfile | null> {
+    try {
+      const currentUserId = await this.getCurrentUserId();
+      if (!currentUserId) {
+        console.error('No authenticated user found');
+        return null;
+      }
+
+      const { data: profile, error } = await this.supabase
+        .from('nutrition_profiles')
+        .insert({
+          user_id: currentUserId,
+          daily_calories_goal: 2000,
+          daily_protein_goal: 150,
+          daily_fats_goal: 70,
+          daily_carbs_goal: 250
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      return {
+        id: profile.id,
+        userId: profile.user_id,
+        dailyCaloriesGoal: profile.daily_calories_goal,
+        dailyProteinGoal: profile.daily_protein_goal,
+        dailyFatsGoal: profile.daily_fats_goal,
+        dailyCarbsGoal: profile.daily_carbs_goal,
+        createdAt: profile.created_at,
+        updatedAt: profile.updated_at
+      };
+    } catch (error) {
+      console.error('Error creating default nutrition profile:', error);
+      return null;
+    }
+  }
+
+  async updateNutritionProfile(profile: Partial<NutritionProfile>): Promise<boolean> {
+    try {
+      const currentUserId = await this.getCurrentUserId();
+      if (!currentUserId) {
+        console.error('No authenticated user found');
+        return false;
+      }
+
+      const { error } = await this.supabase
+        .from('nutrition_profiles')
+        .update({
+          daily_calories_goal: profile.dailyCaloriesGoal,
+          daily_protein_goal: profile.dailyProteinGoal,
+          daily_fats_goal: profile.dailyFatsGoal,
+          daily_carbs_goal: profile.dailyCarbsGoal,
+          updated_at: new Date().toISOString()
+        })
+        .eq('user_id', currentUserId);
+
+      if (error) throw error;
+      return true;
+    } catch (error) {
+      console.error('Error updating nutrition profile:', error);
+      return false;
+    }
+  }
+
+  async getNutritionEntries(date: string): Promise<NutritionEntry[]> {
+    try {
+      const currentUserId = await this.getCurrentUserId();
+      if (!currentUserId) {
+        console.error('No authenticated user found');
+        return [];
+      }
+
+      const { data: entries, error } = await this.supabase
+        .from('nutrition_entries')
+        .select('*')
+        .eq('user_id', currentUserId)
+        .eq('date', date)
+        .order('created_at', { ascending: true });
+
+      if (error) throw error;
+
+      return entries.map(entry => ({
+        id: entry.id,
+        userId: entry.user_id,
+        date: entry.date,
+        mealName: entry.meal_name,
+        calories: entry.calories,
+        protein: entry.protein,
+        fats: entry.fats,
+        carbs: entry.carbs,
+        createdAt: entry.created_at,
+        updatedAt: entry.updated_at
+      }));
+    } catch (error) {
+      console.error('Error fetching nutrition entries:', error);
+      return [];
+    }
+  }
+
+  async saveNutritionEntry(entry: NutritionEntry): Promise<boolean> {
+    try {
+      const currentUserId = await this.getCurrentUserId();
+      if (!currentUserId) {
+        console.error('No authenticated user found');
+        return false;
+      }
+
+      const entryData = {
+        id: entry.id,
+        user_id: currentUserId,
+        date: entry.date,
+        meal_name: entry.mealName,
+        calories: entry.calories,
+        protein: entry.protein,
+        fats: entry.fats,
+        carbs: entry.carbs,
+        updated_at: new Date().toISOString()
+      };
+
+      const { error } = await this.supabase
+        .from('nutrition_entries')
+        .upsert(entryData)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return true;
+    } catch (error) {
+      console.error('Error saving nutrition entry:', error);
+      return false;
+    }
+  }
+
+  async deleteNutritionEntry(entryId: string): Promise<boolean> {
+    try {
+      const currentUserId = await this.getCurrentUserId();
+      if (!currentUserId) {
+        console.error('No authenticated user found');
+        return false;
+      }
+
+      const { error } = await this.supabase
+        .from('nutrition_entries')
+        .delete()
+        .eq('id', entryId)
+        .eq('user_id', currentUserId);
+
+      if (error) throw error;
+      return true;
+    } catch (error) {
+      console.error('Error deleting nutrition entry:', error);
+      return false;
+    }
+  }
+
+  async getWeeklyNutritionSummary(startDate: string, endDate: string): Promise<WeeklyNutritionSummary> {
+    try {
+      const currentUserId = await this.getCurrentUserId();
+      if (!currentUserId) {
+        console.error('No authenticated user found');
+        return {
+          averageCalories: 0,
+          averageProtein: 0,
+          averageFats: 0,
+          averageCarbs: 0,
+          totalEntries: 0,
+          daysWithEntries: 0
+        };
+      }
+
+      const { data: entries, error } = await this.supabase
+        .from('nutrition_entries')
+        .select('*')
+        .eq('user_id', currentUserId)
+        .gte('date', startDate)
+        .lte('date', endDate);
+
+      if (error) throw error;
+
+      if (!entries || entries.length === 0) {
+        return {
+          averageCalories: 0,
+          averageProtein: 0,
+          averageFats: 0,
+          averageCarbs: 0,
+          totalEntries: 0,
+          daysWithEntries: 0
+        };
+      }
+
+      // Group entries by date to calculate daily totals
+      const dailyTotals = entries.reduce((acc, entry) => {
+        if (!acc[entry.date]) {
+          acc[entry.date] = {
+            calories: 0,
+            protein: 0,
+            fats: 0,
+            carbs: 0
+          };
+        }
+        acc[entry.date].calories += entry.calories;
+        acc[entry.date].protein += entry.protein;
+        acc[entry.date].fats += entry.fats;
+        acc[entry.date].carbs += entry.carbs;
+        return acc;
+      }, {} as Record<string, { calories: number; protein: number; fats: number; carbs: number }>);
+
+      const daysWithEntries = Object.keys(dailyTotals).length;
+      
+      let totalCalories = 0;
+      let totalProtein = 0;
+      let totalFats = 0;
+      let totalCarbs = 0;
+      
+      for (const date in dailyTotals) {
+        const day = dailyTotals[date];
+        totalCalories += day.calories;
+        totalProtein += day.protein;
+        totalFats += day.fats;
+        totalCarbs += day.carbs;
+      }
+
+      return {
+        averageCalories: Math.round(totalCalories / 7), // Always divide by 7 for weekly average
+        averageProtein: Math.round(totalProtein / 7),
+        averageFats: Math.round(totalFats / 7),
+        averageCarbs: Math.round(totalCarbs / 7),
+        totalEntries: entries.length,
+        daysWithEntries
+      };
+    } catch (error) {
+      console.error('Error fetching weekly nutrition summary:', error);
+      return {
+        averageCalories: 0,
+        averageProtein: 0,
+        averageFats: 0,
+        averageCarbs: 0,
+        totalEntries: 0,
+        daysWithEntries: 0
+      };
     }
   }
 }

@@ -52,3 +52,51 @@ export type VaultEntry = {
   updatedAt: string;
   isPublic?: boolean; // For future use if you want user-specific vs shared content
 };
+
+// Nutrition types for meal tracking
+export type NutritionProfile = {
+  id: string;
+  userId: string;
+  dailyCaloriesGoal: number;
+  dailyProteinGoal: number;
+  dailyFatsGoal: number;
+  dailyCarbsGoal: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type NutritionEntry = {
+  id: string;
+  userId: string;
+  date: string;
+  mealName: string;
+  calories: number;
+  protein: number;
+  fats: number;
+  carbs: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type NutrientStatus = {
+  current: number;
+  goal: number;
+  percentage: number;
+};
+
+export type NutritionSummary = {
+  calories: NutrientStatus;
+  protein: NutrientStatus;
+  fats: NutrientStatus;
+  carbs: NutrientStatus;
+};
+
+// Weekly nutrition summary
+export type WeeklyNutritionSummary = {
+  averageCalories: number;
+  averageProtein: number;
+  averageFats: number;
+  averageCarbs: number;
+  totalEntries: number;
+  daysWithEntries: number;
+};

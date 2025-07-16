@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import Head from "next/head";
 import { Geist } from "next/font/google";
-import { Workout, User, VaultEntry } from "../types";
+import { Workout, User, VaultEntry, NutritionProfile, NutritionEntry, WeeklyNutritionSummary } from "../types";
 import { dbService } from "../lib/database";
 import { authService } from "../lib/auth";
 import Calendar from "../components/Calendar";
@@ -12,6 +12,7 @@ import WorkoutView from "../components/WorkoutView";
 import ClipboardStatus from "../components/ClipboardStatus";
 import Vault from "../components/Vault";
 import VaultView from "../components/VaultView";
+import Nutrition from "../components/Nutrition";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -19,9 +20,20 @@ const geistSans = Geist({
 });
 
 export default function Dashboard() {
-  const [activeTab, setActiveTab] = useState<'calendar' | 'workout' | 'history' | 'vault'>('calendar');
+  const [activeTab, setActiveTab] = useState<'calendar' | 'workout' | 'history' | 'vault' | 'nutrition'>('calendar');
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [vaultEntries, setVaultEntries] = useState<VaultEntry[]>([]);
+  const [nutritionProfile, setNutritionProfile] = useState<NutritionProfile | null>(null);
+  const [nutritionEntries, setNutritionEntries] = useState<NutritionEntry[]>([]);
+  const [nutritionDate, setNutritionDate] = useState<string>(new Date().toISOString().split('T')[0]);
+  const [weeklyNutritionStats, setWeeklyNutritionStats] = useState<WeeklyNutritionSummary>({
+    averageCalories: 0,
+    averageProtein: 0,
+    averageFats: 0,
+    averageCarbs: 0,
+    totalEntries: 0,
+    daysWithEntries: 0
+  });
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [editingWorkout, setEditingWorkout] = useState<Workout | null>(null);
   const [viewingWorkout, setViewingWorkout] = useState<Workout | null>(null);
@@ -87,6 +99,74 @@ export default function Dashboard() {
 
     loadVaultEntries();
   }, [user]);
+
+  // Load nutrition profile when user is set
+  useEffect(() => {
+    const loadNutritionProfile = async () => {
+      if (user) {
+        try {
+          const profileData = await dbService.getNutritionProfile();
+          setNutritionProfile(profileData);
+        } catch (error) {
+          console.error('Failed to load nutrition profile:', error);
+          setNutritionProfile(null);
+        }
+      }
+    };
+
+    loadNutritionProfile();
+  }, [user]);
+
+  // Load nutrition entries when user or date changes
+  useEffect(() => {
+    const loadNutritionEntries = async () => {
+      if (user && nutritionDate) {
+        try {
+          const entriesData = await dbService.getNutritionEntries(nutritionDate);
+          setNutritionEntries(entriesData);
+        } catch (error) {
+          console.error('Failed to load nutrition entries:', error);
+          setNutritionEntries([]);
+        }
+      }
+    };
+
+    loadNutritionEntries();
+  }, [user, nutritionDate]);
+
+  // Load weekly nutrition stats when user or date changes
+  useEffect(() => {
+    const loadWeeklyNutritionStats = async () => {
+      if (user && nutritionDate) {
+        try {
+          const date = new Date(nutritionDate);
+          const startOfWeek = new Date(date);
+          startOfWeek.setDate(date.getDate() - date.getDay());
+          
+          const endOfWeek = new Date(startOfWeek);
+          endOfWeek.setDate(startOfWeek.getDate() + 6);
+          
+          const weeklyData = await dbService.getWeeklyNutritionSummary(
+            startOfWeek.toISOString().split('T')[0],
+            endOfWeek.toISOString().split('T')[0]
+          );
+          setWeeklyNutritionStats(weeklyData);
+        } catch (error) {
+          console.error('Failed to load weekly nutrition stats:', error);
+          setWeeklyNutritionStats({
+            averageCalories: 0,
+            averageProtein: 0,
+            averageFats: 0,
+            averageCarbs: 0,
+            totalEntries: 0,
+            daysWithEntries: 0
+          });
+        }
+      }
+    };
+
+    loadWeeklyNutritionStats();
+  }, [user, nutritionDate]);
 
   const loadWorkouts = async () => {
     setIsLoading(true);
@@ -202,6 +282,69 @@ export default function Dashboard() {
     setViewingVaultEntry(entry);
   };
 
+  // Nutrition handlers
+  const handleNutritionProfileUpdate = async (profile: NutritionProfile) => {
+    try {
+      const success = await dbService.updateNutritionProfile(profile);
+      if (success) {
+        setNutritionProfile(profile);
+      } else {
+        alert('Failed to update nutrition profile. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error updating nutrition profile:', error);
+      alert('Failed to update nutrition profile. Please try again.');
+    }
+  };
+
+  const handleNutritionEntryUpdate = async (entries: NutritionEntry[]) => {
+    try {
+      // Save or update each entry
+      for (const entry of entries) {
+        const success = await dbService.saveNutritionEntry(entry);
+        if (!success) {
+          console.error('Failed to save nutrition entry:', entry);
+          alert('Failed to save nutrition entry. Please try again.');
+          return;
+        }
+      }
+
+      // Delete removed entries
+      const currentEntryIds = entries.map(e => e.id);
+      const entriesToDelete = nutritionEntries.filter(e => !currentEntryIds.includes(e.id));
+      
+      for (const entry of entriesToDelete) {
+        const success = await dbService.deleteNutritionEntry(entry.id);
+        if (!success) {
+          console.error('Failed to delete nutrition entry:', entry);
+        }
+      }
+
+      setNutritionEntries(entries);
+      
+      // Refresh weekly stats
+      const date = new Date(nutritionDate);
+      const startOfWeek = new Date(date);
+      startOfWeek.setDate(date.getDate() - date.getDay());
+      
+      const endOfWeek = new Date(startOfWeek);
+      endOfWeek.setDate(startOfWeek.getDate() + 6);
+      
+      const weeklyData = await dbService.getWeeklyNutritionSummary(
+        startOfWeek.toISOString().split('T')[0],
+        endOfWeek.toISOString().split('T')[0]
+      );
+      setWeeklyNutritionStats(weeklyData);
+    } catch (error) {
+      console.error('Error updating nutrition entries:', error);
+      alert('Failed to update nutrition entries. Please try again.');
+    }
+  };
+
+  const handleNutritionDateChange = (date: string) => {
+    setNutritionDate(date);
+  };
+
   // Helper function to clean up workout form state
   const cleanupWorkoutForm = () => {
     setEditingWorkout(null);
@@ -209,7 +352,7 @@ export default function Dashboard() {
   };
 
   // Enhanced tab switching that cleans up workout form if needed
-  const handleTabSwitch = (tab: 'calendar' | 'workout' | 'history' | 'vault') => {
+  const handleTabSwitch = (tab: 'calendar' | 'workout' | 'history' | 'vault' | 'nutrition') => {
     // If switching away from workout tab, clean up
     if (activeTab === 'workout' && tab !== 'workout') {
       cleanupWorkoutForm();
@@ -296,10 +439,11 @@ export default function Dashboard() {
         }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex space-x-0 sm:space-x-8">
+          {/* Desktop Navigation */}
+          <div className="hidden sm:flex space-x-8">
             <button
               onClick={() => handleTabSwitch('calendar')}
-              className={`flex-1 sm:flex-none py-4 px-2 sm:px-1 border-b-2 font-medium text-sm ${
+              className={`py-4 px-1 border-b-2 font-medium text-sm ${
                 activeTab === 'calendar'
                   ? 'border-blue-500 text-blue-400'
                   : 'border-transparent text-gray-400 hover:text-white hover:border-gray-300'
@@ -309,7 +453,7 @@ export default function Dashboard() {
             </button>
             <button
               onClick={() => handleTabSwitch('workout')}
-              className={`flex-1 sm:flex-none py-4 px-2 sm:px-1 border-b-2 font-medium text-sm ${
+              className={`py-4 px-1 border-b-2 font-medium text-sm ${
                 activeTab === 'workout'
                   ? 'border-blue-500 text-blue-400'
                   : 'border-transparent text-gray-400 hover:text-white hover:border-gray-300'
@@ -319,7 +463,7 @@ export default function Dashboard() {
             </button>
             <button
               onClick={() => handleTabSwitch('history')}
-              className={`flex-1 sm:flex-none py-4 px-2 sm:px-1 border-b-2 font-medium text-sm ${
+              className={`py-4 px-1 border-b-2 font-medium text-sm ${
                 activeTab === 'history'
                   ? 'border-blue-500 text-blue-400'
                   : 'border-transparent text-gray-400 hover:text-white hover:border-gray-300'
@@ -329,7 +473,7 @@ export default function Dashboard() {
             </button>
             <button
               onClick={() => handleTabSwitch('vault')}
-              className={`flex-1 sm:flex-none py-4 px-2 sm:px-1 border-b-2 font-medium text-sm ${
+              className={`py-4 px-1 border-b-2 font-medium text-sm ${
                 activeTab === 'vault'
                   ? 'border-blue-500 text-blue-400'
                   : 'border-transparent text-gray-400 hover:text-white hover:border-gray-300'
@@ -337,6 +481,72 @@ export default function Dashboard() {
             >
               Vault
             </button>
+            <button
+              onClick={() => handleTabSwitch('nutrition')}
+              className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                activeTab === 'nutrition'
+                  ? 'border-blue-500 text-blue-400'
+                  : 'border-transparent text-gray-400 hover:text-white hover:border-gray-300'
+              }`}
+            >
+              Nutrition
+            </button>
+          </div>
+          
+          {/* Mobile Navigation - Scrollable */}
+          <div className="sm:hidden overflow-x-auto">
+            <div className="flex space-x-0 min-w-max">
+              <button
+                onClick={() => handleTabSwitch('calendar')}
+                className={`py-4 px-4 border-b-2 font-medium text-sm whitespace-nowrap ${
+                  activeTab === 'calendar'
+                    ? 'border-blue-500 text-blue-400'
+                    : 'border-transparent text-gray-400 hover:text-white hover:border-gray-300'
+                }`}
+              >
+                Calendar
+              </button>
+              <button
+                onClick={() => handleTabSwitch('workout')}
+                className={`py-4 px-4 border-b-2 font-medium text-sm whitespace-nowrap ${
+                  activeTab === 'workout'
+                    ? 'border-blue-500 text-blue-400'
+                    : 'border-transparent text-gray-400 hover:text-white hover:border-gray-300'
+                }`}
+              >
+                Workout
+              </button>
+              <button
+                onClick={() => handleTabSwitch('history')}
+                className={`py-4 px-4 border-b-2 font-medium text-sm whitespace-nowrap ${
+                  activeTab === 'history'
+                    ? 'border-blue-500 text-blue-400'
+                    : 'border-transparent text-gray-400 hover:text-white hover:border-gray-300'
+                }`}
+              >
+                History
+              </button>
+              <button
+                onClick={() => handleTabSwitch('vault')}
+                className={`py-4 px-4 border-b-2 font-medium text-sm whitespace-nowrap ${
+                  activeTab === 'vault'
+                    ? 'border-blue-500 text-blue-400'
+                    : 'border-transparent text-gray-400 hover:text-white hover:border-gray-300'
+                }`}
+              >
+                Vault
+              </button>
+              <button
+                onClick={() => handleTabSwitch('nutrition')}
+                className={`py-4 px-4 border-b-2 font-medium text-sm whitespace-nowrap ${
+                  activeTab === 'nutrition'
+                    ? 'border-blue-500 text-blue-400'
+                    : 'border-transparent text-gray-400 hover:text-white hover:border-gray-300'
+                }`}
+              >
+                Nutrition
+              </button>
+            </div>
           </div>
         </div>
       </nav>
@@ -384,6 +594,18 @@ export default function Dashboard() {
               <Vault
                 vaultEntries={vaultEntries}
                 onEntryView={handleVaultEntryView}
+              />
+            )}
+            
+            {activeTab === 'nutrition' && (
+              <Nutrition
+                profile={nutritionProfile}
+                onProfileUpdate={handleNutritionProfileUpdate}
+                onEntryUpdate={handleNutritionEntryUpdate}
+                entries={nutritionEntries}
+                selectedDate={nutritionDate}
+                onDateChange={handleNutritionDateChange}
+                weeklyStats={weeklyNutritionStats}
               />
             )}
           </>
