@@ -31,7 +31,13 @@ export default function NutritionForm({ entry, selectedDate, onSave, onCancel }:
       return;
     }
 
-    if (calories < 0 || protein < 0 || fats < 0 || carbs < 0) {
+    // Convert NaN to 0 only at submission time, not during input
+    const finalCalories = isNaN(calories) ? 0 : calories;
+    const finalProtein = isNaN(protein) ? 0 : protein;
+    const finalFats = isNaN(fats) ? 0 : fats;
+    const finalCarbs = isNaN(carbs) ? 0 : carbs;
+
+    if (finalCalories < 0 || finalProtein < 0 || finalFats < 0 || finalCarbs < 0) {
       alert('All values must be 0 or greater');
       return;
     }
@@ -41,10 +47,10 @@ export default function NutritionForm({ entry, selectedDate, onSave, onCancel }:
       userId: entry?.userId || '',
       date: selectedDate,
       mealName: mealName.trim(),
-      calories,
-      protein,
-      fats,
-      carbs,
+      calories: finalCalories,
+      protein: finalProtein,
+      fats: finalFats,
+      carbs: finalCarbs,
       createdAt: entry?.createdAt || new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
@@ -82,9 +88,9 @@ export default function NutritionForm({ entry, selectedDate, onSave, onCancel }:
               <input
                 type="number"
                 value={calories}
-                onChange={(e) => setCalories(parseInt(e.target.value) || 0)}
+                onChange={(e) => setCalories(parseInt(e.target.value))}
                 className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                min="0"
+                //min="0"
                 required
               />
             </div>
@@ -96,7 +102,7 @@ export default function NutritionForm({ entry, selectedDate, onSave, onCancel }:
               <input
                 type="number"
                 value={protein}
-                onChange={(e) => setProtein(parseInt(e.target.value) || 0)}
+                onChange={(e) => setProtein(parseInt(e.target.value))}
                 className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 min="0"
                 required
@@ -110,7 +116,7 @@ export default function NutritionForm({ entry, selectedDate, onSave, onCancel }:
               <input
                 type="number"
                 value={fats}
-                onChange={(e) => setFats(parseInt(e.target.value) || 0)}
+                onChange={(e) => setFats(parseInt(e.target.value))}
                 className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 min="0"
                 required
@@ -124,7 +130,7 @@ export default function NutritionForm({ entry, selectedDate, onSave, onCancel }:
               <input
                 type="number"
                 value={carbs}
-                onChange={(e) => setCarbs(parseInt(e.target.value) || 0)}
+                onChange={(e) => setCarbs(parseInt(e.target.value))}
                 className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 min="0"
                 required
