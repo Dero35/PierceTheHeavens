@@ -1,7 +1,6 @@
 import { useState, useEffect, type ReactElement } from "react";
 import { useRouter } from "next/router";
 import Head from "next/head";
-import { Geist } from "next/font/google";
 import { Workout, User, VaultEntry, NutritionProfile, NutritionEntry, WeeklyNutritionSummary } from "../types";
 import { dbService } from "../lib/database";
 import { authService } from "../lib/auth";
@@ -15,11 +14,6 @@ import VaultView from "../components/VaultView";
 import Nutrition from "../components/Nutrition";
 
 type DashboardTab = 'calendar' | 'workout' | 'history' | 'vault' | 'nutrition';
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
 
 export default function Dashboard() {
   const [activeTab, setActiveTab] = useState<DashboardTab>('calendar');
@@ -465,14 +459,11 @@ export default function Dashboard() {
         <title>Dashboard - Pierce The Heavens</title>
       </Head>
       <div 
-        className={`${geistSans.className} min-h-screen bg-app text-white`}
-        style={{
-          minHeight: '100vh'
-        }}
+        className="h-screen bg-app text-white flex flex-col overflow-hidden"
       >
       {/* Combined Header & Navigation */}
       <header 
-        className="bg-surface shadow-lg border-b border-subtle sticky top-0 z-40"
+        className="bg-surface shadow-lg border-b border-subtle w-full"
         style={{
           paddingTop: `max(1rem, env(safe-area-inset-top))`,
           paddingLeft: `max(1rem, env(safe-area-inset-left))`,
@@ -615,65 +606,77 @@ export default function Dashboard() {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-white">
-        {isLoading ? (
-          <div className="flex items-center justify-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent"></div>
-            <span className="ml-3 text-muted">Loading workouts...</span>
-          </div>
-        ) : (
-          <>
-            {activeTab === 'calendar' && (
-              <Calendar
-                workouts={workouts}
-                onDateSelect={handleDateSelect}
-                onWorkoutView={handleWorkoutView}
-                onWorkoutSelect={handleEditWorkout}
-                onPasteWorkouts={handlePasteWorkouts}
-              />
-            )}
-            
-            {activeTab === 'workout' && (
-              <WorkoutForm
-                selectedDate={selectedDate}
-                editingWorkout={editingWorkout}
-                onSave={handleSaveWorkout}
-                onCancel={() => {
-                  cleanupWorkoutForm();
-                  handleTabSwitch('calendar'); // Switch back to calendar tab
-                }}
-              />
-            )}
-            
-            {activeTab === 'history' && (
-              <WorkoutList
-                workouts={workouts}
-                onEdit={handleEditWorkout}
-                onDelete={handleDeleteWorkout}
-              />
-            )}
-            
-            {activeTab === 'vault' && (
-              <Vault
-                vaultEntries={vaultEntries}
-                onEntryView={handleVaultEntryView}
-              />
-            )}
-            
-            {activeTab === 'nutrition' && (
-              <Nutrition
-                profile={nutritionProfile}
-                onProfileUpdate={handleNutritionProfileUpdate}
-                onEntryUpdate={handleNutritionEntryUpdate}
-                entries={nutritionEntries}
-                selectedDate={nutritionDate}
-                onDateChange={handleNutritionDateChange}
-                weeklyStats={weeklyNutritionStats}
-              />
-            )}
-          </>
-        )}
-        
+      <main className="flex-1 w-full overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-white h-full flex flex-col overflow-hidden">
+          {isLoading ? (
+            <div className="flex-1 flex items-center justify-center">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent"></div>
+              <span className="ml-3 text-muted">Loading workouts...</span>
+            </div>
+          ) : (
+            <div className="flex-1 h-full overflow-hidden">
+              {activeTab === 'calendar' && (
+                <div className="h-full overflow-hidden md:overflow-auto">
+                  <Calendar
+                    workouts={workouts}
+                    onDateSelect={handleDateSelect}
+                    onWorkoutView={handleWorkoutView}
+                    onWorkoutSelect={handleEditWorkout}
+                    onPasteWorkouts={handlePasteWorkouts}
+                  />
+                </div>
+              )}
+              
+              {activeTab === 'workout' && (
+                <div className="h-full overflow-y-auto">
+                  <WorkoutForm
+                    selectedDate={selectedDate}
+                    editingWorkout={editingWorkout}
+                    onSave={handleSaveWorkout}
+                    onCancel={() => {
+                      cleanupWorkoutForm();
+                      handleTabSwitch('calendar');
+                    }}
+                  />
+                </div>
+              )}
+              
+              {activeTab === 'history' && (
+                <div className="h-full overflow-y-auto">
+                  <WorkoutList
+                    workouts={workouts}
+                    onEdit={handleEditWorkout}
+                    onDelete={handleDeleteWorkout}
+                  />
+                </div>
+              )}
+              
+              {activeTab === 'vault' && (
+                <div className="h-full overflow-y-auto">
+                  <Vault
+                    vaultEntries={vaultEntries}
+                    onEntryView={handleVaultEntryView}
+                  />
+                </div>
+              )}
+              
+              {activeTab === 'nutrition' && (
+                <div className="h-full overflow-y-auto">
+                  <Nutrition
+                    profile={nutritionProfile}
+                    entries={nutritionEntries}
+                    selectedDate={nutritionDate}
+                    onProfileUpdate={handleNutritionProfileUpdate}
+                    onEntryUpdate={handleNutritionEntryUpdate}
+                    onDateChange={handleNutritionDateChange}
+                    weeklyStats={weeklyNutritionStats}
+                  />
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
         {viewingWorkout && (
           <WorkoutView
             workout={viewingWorkout}
@@ -682,7 +685,7 @@ export default function Dashboard() {
             onClose={() => setViewingWorkout(null)}
           />
         )}
-        
+
         {viewingVaultEntry && (
           <VaultView
             entry={viewingVaultEntry}

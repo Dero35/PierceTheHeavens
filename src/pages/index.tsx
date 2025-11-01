@@ -1,13 +1,7 @@
-import { Geist } from "next/font/google";
 import { useState } from "react";
 import { useRouter } from "next/router";
 import Head from "next/head";
 import { authService } from "../lib/auth";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
 
 export default function Home() {
   const [email, setEmail] = useState('');
@@ -42,7 +36,7 @@ export default function Home() {
         <title>Login - Pierce The Heavens</title>
       </Head>
       <div
-        className={`${geistSans.className} min-h-screen bg-gray-900 flex items-center justify-center p-4`}
+        className="min-h-screen bg-gray-900 flex items-center justify-center p-4"
         style={{
           paddingTop: `max(1rem, env(safe-area-inset-top))`,
           paddingLeft: `max(1rem, env(safe-area-inset-left))`,

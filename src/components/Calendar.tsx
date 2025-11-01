@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Workout } from "../types";
 import { workoutClipboard } from "../lib/workoutClipboard";
 
@@ -56,6 +56,28 @@ const getWorkoutColors = (workout: Workout) => {
 
 export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWorkoutSelect, onPasteWorkouts }: CalendarProps) {
   const [currentDate, setCurrentDate] = useState(new Date());
+  const mobileWeekContainerRef = useRef<HTMLDivElement | null>(null);
+  const todayRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const container = mobileWeekContainerRef.current;
+    const todayElement = todayRef.current;
+
+    if (!container || !todayElement) return;
+
+    const containerRect = container.getBoundingClientRect();
+    const todayRect = todayElement.getBoundingClientRect();
+    const isVisible = todayRect.top >= containerRect.top && todayRect.bottom <= containerRect.bottom;
+
+    if (!isVisible) {
+      const scrollTarget = todayElement.offsetTop - container.clientHeight / 2 + todayElement.clientHeight / 2;
+      container.scrollTo({
+        top: Math.max(scrollTarget, 0),
+        behavior: 'smooth'
+      });
+    }
+  }, [currentDate]);
 
   const handlePasteToDate = (date: string) => {
     if (!workoutClipboard.hasClipboardData() || !onPasteWorkouts) return;
@@ -141,78 +163,75 @@ export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWork
     const weekDays = getCurrentWeekDays();
     const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     
-    return (
-      <div className="space-y-2">
-        {weekDays.map((day, index) => {
-          const dateString = formatDate(day.getFullYear(), day.getMonth(), day.getDate());
-          const workout = getWorkoutForDate(dateString);
-          const isToday = new Date().toDateString() === day.toDateString();
-          
-          return (
-            <div
-              key={index}
-              className={`p-4 border rounded-lg cursor-pointer transition-colors ${
-                isToday
-                  ? 'bg-surface border-accent shadow-lg'
-                  : 'bg-panel border-subtle hover:bg-surface'
-              }`}
-              onClick={() => handleDateClick(dateString)}
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-3">
-                  <div className="text-center">
-                    <div className={`text-xs font-medium ${isToday ? 'text-accent' : 'text-muted'}`}>
-                      {dayNames[index]}
-                    </div>
-                    <div className={`text-lg font-bold ${isToday ? 'text-accent' : 'text-heading'}`}>
-                      {day.getDate()}
-                    </div>
-                  </div>
-                  
-                  {workout && (
-                    <div className="flex-1">
-                      <div
-                        className={`p-2 rounded-lg text-sm font-medium text-white ${
-                          getWorkoutColors(workout).bg
-                        }`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onWorkoutView(workout);
-                        }}
-                      >
-                        <div className="font-semibold">{workout.name}</div>
-                        <div className="text-xs opacity-90">
-                          {workout.exercises.length} exercises
-                          {workout.isCompleted && ' ✓'}
-                        </div>
-                      </div>
-                    </div>
-                  )}
+    return weekDays.map((day, index) => {
+      const dateString = formatDate(day.getFullYear(), day.getMonth(), day.getDate());
+      const workout = getWorkoutForDate(dateString);
+      const isToday = new Date().toDateString() === day.toDateString();
+      
+      return (
+        <div
+          key={dateString}
+          ref={isToday ? todayRef : undefined}
+          className={`p-4 border rounded-lg cursor-pointer transition-colors ${
+            isToday
+              ? 'bg-surface border-accent shadow-lg'
+              : 'bg-panel border-subtle hover:bg-surface'
+          }`}
+          onClick={() => handleDateClick(dateString)}
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <div className="text-center">
+                <div className={`text-xs font-medium ${isToday ? 'text-accent' : 'text-muted'}`}>
+                  {dayNames[index]}
                 </div>
-                
-                {workout && (
-                  <button
-                    className="text-xs text-muted hover:text-accent transition-colors px-2 py-1 rounded"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onWorkoutSelect(workout);
-                    }}
-                  >
-                    Edit
-                  </button>
-                )}
+                <div className={`text-lg font-bold ${isToday ? 'text-accent' : 'text-heading'}`}>
+                  {day.getDate()}
+                </div>
               </div>
               
-              {!workout && (
-                <div className="text-center text-muted text-sm mt-2">
-                  Tap to add workout
+              {workout && (
+                <div className="flex-1">
+                  <div
+                    className={`p-2 rounded-lg text-sm font-medium text-white ${
+                      getWorkoutColors(workout).bg
+                    }`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onWorkoutView(workout);
+                    }}
+                  >
+                    <div className="font-semibold">{workout.name}</div>
+                    <div className="text-xs opacity-90">
+                      {workout.exercises.length} exercises
+                      {workout.isCompleted && ' ✓'}
+                    </div>
+                  </div>
                 </div>
               )}
             </div>
-          );
-        })}
-      </div>
-    );
+            
+            {workout && (
+              <button
+                className="text-xs text-muted hover:text-accent transition-colors px-2 py-1 rounded"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onWorkoutSelect(workout);
+                }}
+              >
+                Edit
+              </button>
+            )}
+          </div>
+          
+          {!workout && (
+            <div className="text-center text-muted text-sm mt-2">
+              Tap to add workout
+            </div>
+          )}
+        </div>
+      );
+    });
   };
 
   const renderCalendar = () => {
@@ -319,7 +338,7 @@ export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWork
   };
 
   return (
-    <div className="bg-panel border border-subtle rounded-lg p-6 shadow-lg">
+    <div className="bg-panel border border-subtle rounded-lg p-6 shadow-lg flex flex-col h-full overflow-hidden">
       {/* Desktop View */}
       <div className="hidden md:block">
         <div className="flex items-center justify-between mb-6">
@@ -352,8 +371,8 @@ export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWork
       </div>
 
       {/* Mobile View */}
-      <div className="md:hidden">
-        <div className="flex items-center justify-between mb-6">
+      <div className="md:hidden flex-1 flex flex-col overflow-hidden">
+        <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-bold text-heading">
             {getCurrentWeekRange()} {currentDate.getFullYear()}
           </h2>
@@ -377,10 +396,15 @@ export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWork
           </div>
         </div>
 
-        {renderMobileWeekView()}
+        <div
+          ref={mobileWeekContainerRef}
+          className="flex-1 overflow-y-auto space-y-2 pr-1 -mr-1"
+        >
+          {renderMobileWeekView()}
+        </div>
       </div>
 
-      <div className="mt-4 text-sm text-muted">
+      <div className="mt-4 text-sm text-muted shrink-0">
         <div className="flex items-center space-x-4 flex-wrap">
           <div className="flex items-center">
             <div className="w-3 h-3 bg-emerald-500 rounded mr-2"></div>
@@ -398,10 +422,6 @@ export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWork
             <div className="w-3 h-3 border border-accent rounded mr-2"></div>
             Today
           </div>
-        </div>
-        <div className="mt-2 text-xs text-muted">
-          <span className="hidden md:inline">Click a workout to view progress • Click &quot;Edit&quot; to modify • Click empty date to create new workout</span>
-          <span className="md:hidden">Tap workout to view progress • Tap &quot;Edit&quot; to modify • Tap empty day to create workout</span>
         </div>
       </div>
     </div>

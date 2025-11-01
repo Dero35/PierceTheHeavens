@@ -6,7 +6,7 @@ import NutritionForm from './NutritionForm';
 interface NutritionProps {
   profile: NutritionProfile | null;
   onProfileUpdate: (profile: NutritionProfile) => void;
-  onEntryUpdate: (entries: NutritionEntry[]) => void;
+  onEntryUpdate: (entries: NutritionEntry[]) => void | Promise<void>;
   entries: NutritionEntry[];
   selectedDate: string;
   onDateChange: (date: string) => void;
