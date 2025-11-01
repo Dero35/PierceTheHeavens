@@ -188,26 +188,26 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
   const currentDate = editingWorkout?.date || selectedDate || new Date().toISOString().split('T')[0];
 
   return (
-    <div className="bg-gray-800 rounded-lg p-6">
+    <div className="bg-panel border border-subtle rounded-lg p-6 shadow-lg">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-white">
+  <h2 className="text-2xl font-bold text-heading">
           {editingWorkout ? 'Edit Workout' : 'New Workout'}
         </h2>
-        <div className="text-gray-400">
+        <div className="text-muted">
           {new Date(currentDate).toLocaleDateString()}
         </div>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">
+          <label className="block text-sm font-medium text-muted mb-2">
             Workout Name
           </label>
           <input
             type="text"
             value={workoutName}
             onChange={(e) => setWorkoutName(e.target.value)}
-            className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-3 py-2 bg-input border border-subtle rounded-md text-heading placeholder-muted focus:outline-none focus:ring-2 focus:ring-accent"
             placeholder="e.g., Push Day, Leg Day, Upper Body"
             required
           />
@@ -215,13 +215,13 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
 
         <div>
           <div className="flex items-center justify-between mb-4">
-            <label className="block text-sm font-medium text-gray-300">
+            <label className="block text-sm font-medium text-muted">
               Exercises
             </label>
             <button
               type="button"
               onClick={addExercise}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm transition-colors"
+              className="btn-primary px-4 py-2 rounded-md text-sm transition-colors"
             >
               Add Exercise
             </button>
@@ -243,13 +243,13 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
                     exercise={exercise}
                     index={index}
                   >
-                    <div className="bg-gray-700 rounded-lg p-4">
+                    <div className="bg-input border border-subtle rounded-lg p-4">
                       <div className="flex items-center justify-between mb-3">
-                        <span className="text-white font-medium">Exercise {index + 1}</span>
+                        <span className="text-heading font-medium">Exercise {index + 1}</span>
                         <button
                           type="button"
                           onClick={() => removeExercise(exercise.id)}
-                          className="text-red-400 hover:text-red-300"
+                          className="text-accent hover:text-accent"
                         >
                           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -259,34 +259,34 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
                   <div>
-                    <label className="block text-xs text-gray-400 mb-1">Exercise Name</label>
+                    <label className="block text-xs text-muted mb-1">Exercise Name</label>
                     <input
                       type="text"
                       value={exercise.name}
                       onChange={(e) => updateExercise(exercise.id, { name: e.target.value })}
-                      className="w-full px-3 py-2 bg-gray-600 border border-gray-500 rounded text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 bg-input border border-subtle rounded text-heading text-sm focus:outline-none focus:ring-2 focus:ring-accent placeholder-muted"
                       placeholder="e.g., Bench Press"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs text-gray-400 mb-1">Sets</label>
+                    <label className="block text-xs text-muted mb-1">Sets</label>
                     <input
                       type="text"
                       value={exercise.sets}
                       onChange={(e) => updateExercise(exercise.id, { sets: parseNumericInput(e.target.value, 1) || 1 })}
-                      className="w-full px-3 py-2 bg-gray-600 border border-gray-500 rounded text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 bg-input border border-subtle rounded text-heading text-sm focus:outline-none focus:ring-2 focus:ring-accent"
                       placeholder="1"
                     />
                   </div>
 
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="block text-xs text-gray-400">Reps</label>
+                      <label className="block text-xs text-muted">Reps</label>
                       <button
                         type="button"
                         onClick={() => exercise.repsPerSet ? disableIndividualReps(exercise.id) : enableIndividualReps(exercise.id)}
-                        className="text-xs text-blue-400 hover:text-blue-300 transition-colors"
+                        className="text-xs text-accent hover:text-accent transition-colors"
                       >
                         {exercise.repsPerSet ? 'Use same reps' : 'Individual sets'}
                       </button>
@@ -296,12 +296,12 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
                       <div className="space-y-1">
                         {exercise.repsPerSet.map((reps, setIndex) => (
                           <div key={setIndex} className="flex items-center space-x-2">
-                            <span className="text-xs text-gray-400 w-8">Set {setIndex + 1}:</span>
+                            <span className="text-xs text-muted w-8">Set {setIndex + 1}:</span>
                             <input
                               type="text"
                               value={reps}
                               onChange={(e) => updateIndividualReps(exercise.id, setIndex, e.target.value)}
-                              className="flex-1 px-2 py-1 bg-gray-600 border border-gray-500 rounded text-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+                              className="flex-1 px-2 py-1 bg-input border border-subtle rounded text-heading text-sm focus:outline-none focus:ring-1 focus:ring-accent"
                               placeholder="1"
                             />
                           </div>
@@ -312,14 +312,14 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
                         type="text"
                         value={exercise.reps}
                         onChange={(e) => updateExercise(exercise.id, { reps: e.target.value })}
-                        className="w-full px-3 py-2 bg-gray-600 border border-gray-500 rounded text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-3 py-2 bg-input border border-subtle rounded text-heading text-sm focus:outline-none focus:ring-2 focus:ring-accent"
                         placeholder="1"
                       />
                     )}
                   </div>
 
                   <div>
-                    <label className="block text-xs text-gray-400 mb-1">Weight</label>
+                    <label className="block text-xs text-muted mb-1">Weight</label>
                     <input
                       type="text"
                       value={exercise.weight || ''}
@@ -331,19 +331,19 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
                           updateExercise(exercise.id, { weight: value });
                         }
                       }}
-                      className="w-full px-3 py-2 bg-gray-600 border border-gray-500 rounded text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 bg-input border border-subtle rounded text-heading text-sm focus:outline-none focus:ring-2 focus:ring-accent placeholder-muted"
                       placeholder="Optional"
                     />
                   </div>
                 </div>
 
                 <div className="mt-3">
-                  <label className="block text-xs text-gray-400 mb-1">Notes</label>
+                  <label className="block text-xs text-muted mb-1">Notes</label>
                   <input
                     type="text"
                     value={exercise.notes || ''}
                     onChange={(e) => updateExercise(exercise.id, { notes: e.target.value })}
-                    className="w-full px-3 py-2 bg-gray-600 border border-gray-500 rounded text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 bg-input border border-subtle rounded text-heading text-sm focus:outline-none focus:ring-2 focus:ring-accent placeholder-muted"
                     placeholder="e.g., Felt heavy, good form"
                   />
                 </div>
@@ -353,7 +353,7 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
               </SortableContext>
 
             {exercises.length === 0 && (
-              <div className="text-center py-8 text-gray-400">
+              <div className="text-center py-8 text-muted">
                 <svg className="w-12 h-12 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
                 </svg>
@@ -366,27 +366,27 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-2">
+            <label className="block text-sm font-medium text-muted mb-2">
               Duration (minutes)
             </label>
             <input
               type="text"
               value={duration}
               onChange={(e) => setDuration(e.target.value)}
-              className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 bg-input border border-subtle rounded-md text-heading placeholder-muted focus:outline-none focus:ring-2 focus:ring-accent"
               placeholder="Optional"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-2">
+            <label className="block text-sm font-medium text-muted mb-2">
               Workout Notes
             </label>
             <input
               type="text"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 bg-input border border-subtle rounded-md text-heading placeholder-muted focus:outline-none focus:ring-2 focus:ring-accent"
               placeholder="How did it feel? Any observations?"
             />
           </div>
@@ -395,14 +395,14 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
         <div className="flex space-x-4">
           <button
             type="submit"
-            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-md transition-colors font-medium"
+            className="flex-1 btn-primary py-2 px-4 rounded-md transition-colors font-medium"
           >
             {editingWorkout ? 'Update Workout' : 'Save Workout'}
           </button>
           <button
             type="button"
             onClick={onCancel}
-            className="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-md transition-colors font-medium"
+            className="flex-1 btn-secondary hover:bg-panel py-2 px-4 rounded-md transition-colors font-medium"
           >
             Cancel
           </button>

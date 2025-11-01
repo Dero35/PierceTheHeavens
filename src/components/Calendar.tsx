@@ -35,21 +35,21 @@ const getWorkoutType = (workoutName: string): 'strength' | 'cardio' => {
 const getWorkoutColors = (workout: Workout) => {
   if (workout.isCompleted) {
     return {
-      bg: 'bg-green-600',
-      hover: 'hover:bg-green-500'
+      bg: 'bg-emerald-600',
+      hover: 'hover:bg-emerald-500'
     };
   }
   
   const workoutType = getWorkoutType(workout.name);
   if (workoutType === 'cardio') {
     return {
-      bg: 'bg-blue-600',
-      hover: 'hover:bg-blue-500'
+      bg: 'bg-accent-soft',
+      hover: 'hover:bg-accent'
     };
   } else {
     return {
-      bg: 'bg-red-600',
-      hover: 'hover:bg-red-500'
+      bg: 'bg-accent',
+      hover: 'hover:bg-accent-soft'
     };
   }
 };
@@ -151,18 +151,20 @@ export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWork
           return (
             <div
               key={index}
-              className={`p-4 border border-gray-700 rounded-lg cursor-pointer hover:bg-gray-700 transition-colors ${
-                isToday ? 'bg-blue-900 border-blue-500' : 'bg-gray-800'
+              className={`p-4 border rounded-lg cursor-pointer transition-colors ${
+                isToday
+                  ? 'bg-surface border-accent shadow-lg'
+                  : 'bg-panel border-subtle hover:bg-surface'
               }`}
               onClick={() => handleDateClick(dateString)}
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <div className="text-center">
-                    <div className={`text-xs font-medium ${isToday ? 'text-blue-300' : 'text-gray-400'}`}>
+                    <div className={`text-xs font-medium ${isToday ? 'text-accent' : 'text-muted'}`}>
                       {dayNames[index]}
                     </div>
-                    <div className={`text-lg font-bold ${isToday ? 'text-blue-300' : 'text-white'}`}>
+                    <div className={`text-lg font-bold ${isToday ? 'text-accent' : 'text-heading'}`}>
                       {day.getDate()}
                     </div>
                   </div>
@@ -190,7 +192,7 @@ export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWork
                 
                 {workout && (
                   <button
-                    className="text-xs text-gray-400 hover:text-white transition-colors px-2 py-1 rounded"
+                    className="text-xs text-muted hover:text-accent transition-colors px-2 py-1 rounded"
                     onClick={(e) => {
                       e.stopPropagation();
                       onWorkoutSelect(workout);
@@ -202,7 +204,7 @@ export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWork
               </div>
               
               {!workout && (
-                <div className="text-center text-gray-500 text-sm mt-2">
+                <div className="text-center text-muted text-sm mt-2">
                   Tap to add workout
                 </div>
               )}
@@ -225,7 +227,7 @@ export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWork
     // Day headers
     for (let i = 0; i < dayNames.length; i++) {
       days.push(
-        <div key={`header-${i}`} className="p-2 text-center text-gray-400 text-sm font-medium">
+        <div key={`header-${i}`} className="p-2 text-center text-muted text-sm font-medium">
           {dayNames[i]}
         </div>
       );
@@ -245,34 +247,21 @@ export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWork
       days.push(
         <div
           key={day}
-          className={`p-2 h-20 border border-gray-700 cursor-pointer hover:bg-gray-700 transition-colors ${
-            isToday ? 'bg-blue-900 border-blue-500' : ''
+          className={`p-3 min-h-[6.25rem] border rounded-md cursor-pointer transition-colors ${
+            isToday
+              ? 'border-accent bg-surface shadow-lg'
+              : 'border-subtle bg-panel hover:bg-surface'
           }`}
           onClick={() => handleDateClick(dateString)}
         >
-          <div className="flex flex-col h-full">
-            <span className={`text-sm ${isToday ? 'text-blue-300 font-bold' : 'text-white'}`}>
-              {day}
-            </span>
-            {workout && (
-              <div className="mt-1 flex-1 flex flex-col">
-                <div
-                  className={`p-1 text-white text-xs rounded cursor-pointer mb-1 ${
-                    getWorkoutColors(workout).bg
-                  } ${getWorkoutColors(workout).hover}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onWorkoutView(workout);
-                  }}
-                >
-                  <div className="truncate">{workout.name}</div>
-                  <div className="text-xs opacity-75">
-                    {workout.exercises.length} exercises
-                    {workout.isCompleted && ' ✓'}
-                  </div>
-                </div>
+          <div className="flex h-full flex-col gap-2">
+            <div className="flex items-center justify-between text-sm">
+              <span className={isToday ? 'text-accent font-semibold' : 'text-heading'}>
+                {day}
+              </span>
+              {workout && (
                 <button
-                  className="text-xs text-gray-400 hover:text-white transition-colors"
+                  className="ml-2 text-xs text-muted hover:text-accent transition-colors"
                   onClick={(e) => {
                     e.stopPropagation();
                     onWorkoutSelect(workout);
@@ -280,6 +269,26 @@ export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWork
                 >
                   Edit
                 </button>
+              )}
+            </div>
+
+            {workout ? (
+              <div
+                className={`flex-1 rounded p-2 text-xs text-white ${getWorkoutColors(workout).bg} ${getWorkoutColors(workout).hover}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onWorkoutView(workout);
+                }}
+              >
+                <div className="truncate text-sm font-medium">{workout.name}</div>
+                <div className="mt-1 opacity-80">
+                  {workout.exercises.length} exercises
+                  {workout.isCompleted && ' ✓'}
+                </div>
+              </div>
+            ) : (
+              <div className="mt-auto text-xs text-muted">
+                Click to add workout
               </div>
             )}
           </div>
@@ -310,17 +319,17 @@ export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWork
   };
 
   return (
-    <div className="bg-gray-800 rounded-lg p-6">
+    <div className="bg-panel border border-subtle rounded-lg p-6 shadow-lg">
       {/* Desktop View */}
       <div className="hidden md:block">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold text-white">
+          <h2 className="text-2xl font-bold text-heading">
             {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
           </h2>
           <div className="flex space-x-2">
             <button
               onClick={() => navigateMonth('prev')}
-              className="p-2 rounded-md bg-gray-700 hover:bg-gray-600 transition-colors"
+              className="p-2 rounded-md bg-input border border-subtle hover:bg-panel transition-colors"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -328,7 +337,7 @@ export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWork
             </button>
             <button
               onClick={() => navigateMonth('next')}
-              className="p-2 rounded-md bg-gray-700 hover:bg-gray-600 transition-colors"
+              className="p-2 rounded-md bg-input border border-subtle hover:bg-panel transition-colors"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -345,13 +354,13 @@ export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWork
       {/* Mobile View */}
       <div className="md:hidden">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-white">
+          <h2 className="text-xl font-bold text-heading">
             {getCurrentWeekRange()} {currentDate.getFullYear()}
           </h2>
           <div className="flex space-x-2">
             <button
               onClick={() => navigateWeek('prev')}
-              className="p-2 rounded-md bg-gray-700 hover:bg-gray-600 transition-colors"
+              className="p-2 rounded-md bg-input border border-subtle hover:bg-panel transition-colors"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -359,7 +368,7 @@ export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWork
             </button>
             <button
               onClick={() => navigateWeek('next')}
-              className="p-2 rounded-md bg-gray-700 hover:bg-gray-600 transition-colors"
+              className="p-2 rounded-md bg-input border border-subtle hover:bg-panel transition-colors"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -371,26 +380,26 @@ export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWork
         {renderMobileWeekView()}
       </div>
 
-      <div className="mt-4 text-sm text-gray-400">
+      <div className="mt-4 text-sm text-muted">
         <div className="flex items-center space-x-4 flex-wrap">
           <div className="flex items-center">
-            <div className="w-3 h-3 bg-green-600 rounded mr-2"></div>
+            <div className="w-3 h-3 bg-emerald-500 rounded mr-2"></div>
             Completed
           </div>
           <div className="flex items-center">
-            <div className="w-3 h-3 bg-red-600 rounded mr-2"></div>
+            <div className="w-3 h-3 bg-accent rounded mr-2"></div>
             Strength Training
           </div>
           <div className="flex items-center">
-            <div className="w-3 h-3 bg-blue-600 rounded mr-2"></div>
+            <div className="w-3 h-3 bg-accent-soft rounded mr-2"></div>
             Cardio
           </div>
           <div className="flex items-center">
-            <div className="w-3 h-3 bg-blue-900 rounded mr-2"></div>
+            <div className="w-3 h-3 border border-accent rounded mr-2"></div>
             Today
           </div>
         </div>
-        <div className="mt-2 text-xs text-gray-500">
+        <div className="mt-2 text-xs text-muted">
           <span className="hidden md:inline">Click a workout to view progress • Click &quot;Edit&quot; to modify • Click empty date to create new workout</span>
           <span className="md:hidden">Tap workout to view progress • Tap &quot;Edit&quot; to modify • Tap empty day to create workout</span>
         </div>

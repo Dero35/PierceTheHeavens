@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ReactElement } from "react";
 import { useRouter } from "next/router";
 import Head from "next/head";
 import { Geist } from "next/font/google";
@@ -14,13 +14,15 @@ import Vault from "../components/Vault";
 import VaultView from "../components/VaultView";
 import Nutrition from "../components/Nutrition";
 
+type DashboardTab = 'calendar' | 'workout' | 'history' | 'vault' | 'nutrition';
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
 });
 
 export default function Dashboard() {
-  const [activeTab, setActiveTab] = useState<'calendar' | 'workout' | 'history' | 'vault' | 'nutrition'>('calendar');
+  const [activeTab, setActiveTab] = useState<DashboardTab>('calendar');
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [vaultEntries, setVaultEntries] = useState<VaultEntry[]>([]);
   const [nutritionProfile, setNutritionProfile] = useState<NutritionProfile | null>(null);
@@ -352,7 +354,7 @@ export default function Dashboard() {
   };
 
   // Enhanced tab switching that cleans up workout form if needed
-  const handleTabSwitch = (tab: 'calendar' | 'workout' | 'history' | 'vault' | 'nutrition') => {
+  const handleTabSwitch = (tab: DashboardTab) => {
     // If switching away from workout tab, clean up
     if (activeTab === 'workout' && tab !== 'workout') {
       cleanupWorkoutForm();
@@ -376,6 +378,86 @@ export default function Dashboard() {
     }
   };
 
+  const mobileNavItems: Array<{ id: DashboardTab; label: string; icon: ReactElement }> = [
+    {
+      id: 'calendar',
+      label: 'Calendar',
+      icon: (
+        <svg
+          className="w-6 h-6"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <rect x={3.75} y={5.25} width={16.5} height={15} rx={2} ry={2} />
+          <path d="M3.75 9.75h16.5" />
+          <path d="M8.25 2.25v3" />
+          <path d="M15.75 2.25v3" />
+        </svg>
+      )
+    },
+    {
+      id: 'history',
+      label: 'History',
+      icon: (
+        <svg
+          className="w-6 h-6"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx={12} cy={12} r={7.5} />
+          <path d="M12 8.25v4.5l2.25 1.35" />
+        </svg>
+      )
+    },
+    {
+      id: 'vault',
+      label: 'Vault',
+      icon: (
+        <svg
+          className="w-6 h-6"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx={11} cy={11} r={5.25} />
+          <path d="m15 15 3 3" />
+        </svg>
+      )
+    },
+    {
+      id: 'nutrition',
+      label: 'Nutrition',
+      icon: (
+        <svg
+          className="w-6 h-6"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M4.318 6.318a4.5 4.5 0 0 1 6.364 0L12 7.636l1.318-1.318a4.5 4.5 0 1 1 6.364 6.364L12 21l-7.682-7.682a4.5 4.5 0 0 1 0-6.364z" />
+        </svg>
+      )
+    }
+  ];
+
   return (
     <>
       <Head>
@@ -383,180 +465,161 @@ export default function Dashboard() {
         <title>Dashboard - Pierce The Heavens</title>
       </Head>
       <div 
-        className={`${geistSans.className} min-h-screen bg-gray-900 text-white`}
+        className={`${geistSans.className} min-h-screen bg-app text-white`}
         style={{
           minHeight: '100vh'
         }}
       >
-      {/* Header */}
+      {/* Combined Header & Navigation */}
       <header 
-        className="bg-gray-800 shadow-lg"
+        className="bg-surface shadow-lg border-b border-subtle sticky top-0 z-40"
         style={{
           paddingTop: `max(1rem, env(safe-area-inset-top))`,
-          paddingLeft: `max(1rem, env(safe-area-inset-left))`,
-          paddingRight: `max(1rem, env(safe-area-inset-right))`
-        }}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            <div className="flex items-center">
-              <img 
-                src="/logo.png" 
-                alt="Pierce The Heavens Logo" 
-                className="w-8 h-8 mr-2"
-              />
-              <h1 className="text-2xl font-bold">Pierce The Heavens</h1>
-            </div>
-            <div className="flex items-center space-x-4">
-              {user && (
-                <span className="text-gray-400 text-sm sm:text-base hidden sm:block">Welcome, {user.name}</span>
-              )}
-              
-              {/* Clipboard Status & Paste Button */}
-              <ClipboardStatus onPaste={handlePasteWorkouts} />
-              
-              <button 
-                onClick={handleLogout}
-                className="text-gray-400 hover:text-white transition-colors"
-                title="Logout"
-              >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                </svg>
-              </button>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* Navigation */}
-      <nav 
-        className="bg-gray-800 border-t border-gray-700"
-        style={{
           paddingLeft: `max(1rem, env(safe-area-inset-left))`,
           paddingRight: `max(1rem, env(safe-area-inset-right))`,
           paddingBottom: `max(0.5rem, env(safe-area-inset-bottom))`
         }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Desktop Navigation */}
-          <div className="hidden sm:flex space-x-8">
-            <button
-              onClick={() => handleTabSwitch('calendar')}
-              className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                activeTab === 'calendar'
-                  ? 'border-blue-500 text-blue-400'
-                  : 'border-transparent text-gray-400 hover:text-white hover:border-gray-300'
-              }`}
-            >
-              Calendar
-            </button>
-            <button
-              onClick={() => handleTabSwitch('workout')}
-              className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                activeTab === 'workout'
-                  ? 'border-blue-500 text-blue-400'
-                  : 'border-transparent text-gray-400 hover:text-white hover:border-gray-300'
-              }`}
-            >
-              Workout
-            </button>
-            <button
-              onClick={() => handleTabSwitch('history')}
-              className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                activeTab === 'history'
-                  ? 'border-blue-500 text-blue-400'
-                  : 'border-transparent text-gray-400 hover:text-white hover:border-gray-300'
-              }`}
-            >
-              History
-            </button>
-            <button
-              onClick={() => handleTabSwitch('vault')}
-              className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                activeTab === 'vault'
-                  ? 'border-blue-500 text-blue-400'
-                  : 'border-transparent text-gray-400 hover:text-white hover:border-gray-300'
-              }`}
-            >
-              Vault
-            </button>
-            <button
-              onClick={() => handleTabSwitch('nutrition')}
-              className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                activeTab === 'nutrition'
-                  ? 'border-blue-500 text-blue-400'
-                  : 'border-transparent text-gray-400 hover:text-white hover:border-gray-300'
-              }`}
-            >
-              Nutrition
-            </button>
+  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white">
+          {/* Desktop layout */}
+          <div className="hidden sm:flex items-center justify-between py-4">
+            <div className="flex items-center space-x-6">
+              <div className="flex items-center space-x-3">
+                <img 
+                  src="/logo.png" 
+                  alt="Pierce The Heavens Logo" 
+                  className="w-8 h-8"
+                />
+                <span className="text-2xl font-bold text-white">Pierce The Heavens</span>
+              </div>
+              <div className="flex space-x-6">
+                <button
+                  onClick={() => handleTabSwitch('calendar')}
+                  className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors ${
+                    activeTab === 'calendar'
+                      ? 'border-accent text-accent'
+                      : 'border-transparent text-muted hover:text-white hover:border-accent'
+                  }`}
+                >
+                  Calendar
+                </button>
+                <button
+                  onClick={() => handleTabSwitch('workout')}
+                  className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors ${
+                    activeTab === 'workout'
+                      ? 'border-accent text-accent'
+                      : 'border-transparent text-muted hover:text-white hover:border-accent'
+                  }`}
+                >
+                  Workout
+                </button>
+                <button
+                  onClick={() => handleTabSwitch('history')}
+                  className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors ${
+                    activeTab === 'history'
+                      ? 'border-accent text-accent'
+                      : 'border-transparent text-muted hover:text-white hover:border-accent'
+                  }`}
+                >
+                  History
+                </button>
+                <button
+                  onClick={() => handleTabSwitch('vault')}
+                  className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors ${
+                    activeTab === 'vault'
+                      ? 'border-accent text-accent'
+                      : 'border-transparent text-muted hover:text-white hover:border-accent'
+                  }`}
+                >
+                  Vault
+                </button>
+                <button
+                  onClick={() => handleTabSwitch('nutrition')}
+                  className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors ${
+                    activeTab === 'nutrition'
+                      ? 'border-accent text-accent'
+                      : 'border-transparent text-muted hover:text-white hover:border-accent'
+                  }`}
+                >
+                  Nutrition
+                </button>
+              </div>
+            </div>
+            <div className="flex items-center space-x-6">
+              <div className="flex items-center space-x-4">
+                {user && (
+                  <span className="text-muted text-sm sm:text-base">Welcome, {user.name}</span>
+                )}
+                <ClipboardStatus onPaste={handlePasteWorkouts} />
+                <button 
+                  onClick={handleLogout}
+                  className="text-muted hover:text-accent transition-colors"
+                  title="Logout"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                  </svg>
+                </button>
+              </div>
+            </div>
           </div>
-          
-          {/* Mobile Navigation - Scrollable */}
-          <div className="sm:hidden overflow-x-auto">
-            <div className="flex space-x-0 min-w-max">
-              <button
-                onClick={() => handleTabSwitch('calendar')}
-                className={`py-4 px-4 border-b-2 font-medium text-sm whitespace-nowrap ${
-                  activeTab === 'calendar'
-                    ? 'border-blue-500 text-blue-400'
-                    : 'border-transparent text-gray-400 hover:text-white hover:border-gray-300'
-                }`}
-              >
-                Calendar
-              </button>
-              <button
-                onClick={() => handleTabSwitch('workout')}
-                className={`py-4 px-4 border-b-2 font-medium text-sm whitespace-nowrap ${
-                  activeTab === 'workout'
-                    ? 'border-blue-500 text-blue-400'
-                    : 'border-transparent text-gray-400 hover:text-white hover:border-gray-300'
-                }`}
-              >
-                Workout
-              </button>
-              <button
-                onClick={() => handleTabSwitch('history')}
-                className={`py-4 px-4 border-b-2 font-medium text-sm whitespace-nowrap ${
-                  activeTab === 'history'
-                    ? 'border-blue-500 text-blue-400'
-                    : 'border-transparent text-gray-400 hover:text-white hover:border-gray-300'
-                }`}
-              >
-                History
-              </button>
-              <button
-                onClick={() => handleTabSwitch('vault')}
-                className={`py-4 px-4 border-b-2 font-medium text-sm whitespace-nowrap ${
-                  activeTab === 'vault'
-                    ? 'border-blue-500 text-blue-400'
-                    : 'border-transparent text-gray-400 hover:text-white hover:border-gray-300'
-                }`}
-              >
-                Vault
-              </button>
-              <button
-                onClick={() => handleTabSwitch('nutrition')}
-                className={`py-4 px-4 border-b-2 font-medium text-sm whitespace-nowrap ${
-                  activeTab === 'nutrition'
-                    ? 'border-blue-500 text-blue-400'
-                    : 'border-transparent text-gray-400 hover:text-white hover:border-gray-300'
-                }`}
-              >
-                Nutrition
-              </button>
+
+          {/* Mobile layout retains stacked presentation */}
+          <div className="sm:hidden">
+            <div className="flex justify-between items-center py-4">
+              <div className="flex items-center">
+                <img 
+                  src="/logo.png" 
+                  alt="Pierce The Heavens Logo" 
+                  className="w-8 h-8 mr-2"
+                />
+                <h1 className="text-xl font-bold text-white">Pierce The Heavens</h1>
+              </div>
+              <div className="flex items-center space-x-3">
+                <ClipboardStatus onPaste={handlePasteWorkouts} />
+                <button 
+                  onClick={handleLogout}
+                  className="text-muted hover:text-accent transition-colors"
+                  title="Logout"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div className="px-4 pb-2">
+              <div className="flex justify-between space-x-2">
+                {mobileNavItems.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleTabSwitch(item.id)}
+                    aria-label={item.label}
+                    className={`w-16 py-3 border-b-2 transition-colors flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                      activeTab === item.id
+                        ? 'border-accent text-accent'
+                        : 'border-transparent text-muted hover:text-white hover:border-accent'
+                    }`}
+                  >
+                    <div className="flex items-center justify-center">
+                      {item.icon}
+                    </div>
+                    <span className="sr-only">{item.label}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
-      </nav>
+      </header>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-white">
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
-            <span className="ml-3 text-gray-400">Loading workouts...</span>
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent"></div>
+            <span className="ml-3 text-muted">Loading workouts...</span>
           </div>
         ) : (
           <>
