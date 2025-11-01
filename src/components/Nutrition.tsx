@@ -268,7 +268,7 @@ export default function Nutrition({
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                 </svg>
                 <p>No meals logged for this date.</p>
-                <p className="text-xs sm:text-sm">Tap "Add Meal" to get started.</p>
+                <p className="text-xs sm:text-sm">Tap &quot;Add Meal&quot; to get started.</p>
               </div>
             ) : (
               <div className="space-y-3 pb-2">
