@@ -6,7 +6,7 @@ interface VaultProps {
   vaultEntries: VaultEntry[];
   onEntryView: (entry: VaultEntry) => void;
 }
-
+//pointless comment 
 export default function Vault({ vaultEntries, onEntryView }: VaultProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
