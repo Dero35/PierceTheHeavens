@@ -14,9 +14,9 @@
     --color-muted-strong: #d4d4d8;
     --color-text: #f5f5f5;
     --color-heading: #ffffff;
-  --color-accent: #14c96b;
-  --color-accent-hover: #0ea25a;
-  --color-accent-soft: #0b3a27;
+    --color-accent: #14c96b;
+    --color-accent-hover: #0ea25a;
+    --color-accent-soft: #0b3a27;
     --color-success: #22c55e;
     --color-warning: #fbbf24;
     --color-danger: #dc2626;
@@ -50,6 +50,16 @@
 }
 
 @layer utilities {
+  .h-screen-dvh {
+    height: 100vh;
+    height: -webkit-fill-available;
+  }
+
+  .min-h-screen-dvh {
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+  }
+
   .bg-surface {
     background-color: var(--color-surface);
   }
@@ -246,6 +256,24 @@
   height: 100%;
   min-height: 100vh;
   min-height: -webkit-fill-available;
+}
+
+@supports (height: 100dvh) {
+  body {
+    min-height: 100dvh;
+  }
+
+  #__next {
+    min-height: 100dvh;
+  }
+
+  .h-screen-dvh {
+    height: 100dvh;
+  }
+
+  .min-h-screen-dvh {
+    min-height: 100dvh;
+  }
 }
 
 /* Additional mobile-friendly styles */
