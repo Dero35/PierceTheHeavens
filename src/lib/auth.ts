@@ -1,42 +1,67 @@
 import { User } from '../types';
 import { getSupabaseClient } from './supabase';
+import { Session, User as SupabaseUser } from '@supabase/supabase-js';
 
 export class AuthService {
   private get supabase() {
     return getSupabaseClient();
   }
 
+  // Convert Supabase user to app User type
+  private mapSupabaseUser(supabaseUser: SupabaseUser): User {
+    return {
+      id: supabaseUser.id,
+      email: supabaseUser.email || '',
+      name: supabaseUser.user_metadata?.name || supabaseUser.email?.split('@')[0] || 'User',
+      createdAt: supabaseUser.created_at || new Date().toISOString()
+    };
+  }
+
+  // Sign up new user
+  async signUp(email: string, password: string, name: string): Promise<{ user: User | null; error: string | null }> {
+    try {
+      const { data, error } = await this.supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            name: name
+          }
+        }
+      });
+
+      if (error) {
+        return { user: null, error: error.message };
+      }
+
+      if (data.user) {
+        return { user: this.mapSupabaseUser(data.user), error: null };
+      }
+
+      return { user: null, error: 'Sign up failed' };
+    } catch (error) {
+      console.error('Sign up error:', error);
+      return { user: null, error: 'An unexpected error occurred' };
+    }
+  }
+
   // Login user
   async login(email: string, password: string): Promise<User | null> {
-    // Supabase authentication with custom password check
     try {
-      const { data: users, error } = await this.supabase
-        .from('users')
-        .select('*')
-        .eq('email', email)
-        .eq('password', password)
-        .limit(1);
+      const { data, error } = await this.supabase.auth.signInWithPassword({
+        email,
+        password
+      });
 
-      if (error) throw error;
-      
-      if (users && users.length > 0) {
-        const user = users[0];
-        // Store user session in localStorage for this demo
-        localStorage.setItem('currentUser', JSON.stringify({
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          password: user.password,
-          createdAt: user.created_at || new Date().toISOString()
-        }));
-        return {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          password: user.password,
-          createdAt: user.created_at || new Date().toISOString()
-        };
+      if (error) {
+        console.error('Login error:', error.message);
+        return null;
       }
+
+      if (data.user) {
+        return this.mapSupabaseUser(data.user);
+      }
+
       return null;
     } catch (error) {
       console.error('Login error:', error);
@@ -44,60 +69,63 @@ export class AuthService {
     }
   }
 
-  // Create new user
-  async createUser(email: string, name: string, password: string): Promise<User | null> {
-    // Supabase user creation
-    try {
-      const { data, error } = await this.supabase
-        .from('users')
-        .insert({
-          email,
-          name,
-          password
-        })
-        .select()
-        .single();
-
-      if (error) throw error;
-      
-      return {
-        id: data.id,
-        email: data.email,
-        name: data.name,
-        password: data.password,
-        createdAt: data.created_at || new Date().toISOString()
-      };
-    } catch (error) {
-      console.error('User creation error:', error);
-      return null;
-    }
-  }
-
   // Get current user
   async getCurrentUser(): Promise<User | null> {
-    // Get user from localStorage for this demo
     try {
-      const userStr = localStorage.getItem('currentUser');
-      if (userStr) {
-        return JSON.parse(userStr);
+      const { data: { user }, error } = await this.supabase.auth.getUser();
+      
+      if (error || !user) {
+        return null;
       }
-      return null;
+
+      return this.mapSupabaseUser(user);
     } catch (error) {
       console.error('Get current user error:', error);
       return null;
     }
   }
 
+  // Get current session
+  async getSession(): Promise<Session | null> {
+    try {
+      const { data: { session }, error } = await this.supabase.auth.getSession();
+      
+      if (error) {
+        console.error('Get session error:', error);
+        return null;
+      }
+
+      return session;
+    } catch (error) {
+      console.error('Get session error:', error);
+      return null;
+    }
+  }
+
   // Logout user
   async logout(): Promise<void> {
-    // Clear user session
-    localStorage.removeItem('currentUser');
+    try {
+      await this.supabase.auth.signOut();
+    } catch (error) {
+      console.error('Logout error:', error);
+    }
   }
 
   // Check if user is authenticated
   async isAuthenticated(): Promise<boolean> {
-    const user = await this.getCurrentUser();
-    return user !== null;
+    const session = await this.getSession();
+    return session !== null;
+  }
+
+  // Listen for auth state changes
+  onAuthStateChange(callback: (user: User | null) => void) {
+    return this.supabase.auth.onAuthStateChange((event, session) => {
+      if (session?.user) {
+        callback(this.mapSupabaseUser(session.user));
+      } else {
+        callback(null);
+      }
+    });
   }
 }
 

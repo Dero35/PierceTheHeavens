@@ -1,7 +1,9 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
-// Only create Supabase client if we're not in local DB mode
-const createSupabaseClient = () => {
+// Singleton Supabase client for consistent session management
+let supabaseClient: SupabaseClient | null = null;
+
+const createSupabaseClient = (): SupabaseClient => {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   
@@ -9,12 +11,21 @@ const createSupabaseClient = () => {
     throw new Error('Missing Supabase environment variables');
   }
   
-  return createClient(supabaseUrl, supabaseKey);
+  return createClient(supabaseUrl, supabaseKey, {
+    auth: {
+      autoRefreshToken: true,
+      persistSession: true,
+      detectSessionInUrl: true
+    }
+  });
 };
 
-// Export a function that creates the client only when needed
-export const getSupabaseClient = () => {
-  return createSupabaseClient();
+// Export a singleton client for consistent auth state
+export const getSupabaseClient = (): SupabaseClient => {
+  if (!supabaseClient) {
+    supabaseClient = createSupabaseClient();
+  }
+  return supabaseClient;
 };
 
 // Database types

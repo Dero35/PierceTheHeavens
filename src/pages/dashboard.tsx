@@ -459,16 +459,23 @@ export default function Dashboard() {
         <title>Dashboard - Pierce The Heavens</title>
       </Head>
       <div 
-        className="h-screen bg-app text-white flex flex-col overflow-hidden"
+        className="bg-app text-white flex flex-col overflow-hidden"
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: '100%'
+        }}
       >
       {/* Combined Header & Navigation */}
       <header 
-        className="bg-surface shadow-lg border-b border-subtle w-full"
+        className="bg-surface shadow-lg border-b border-subtle w-full flex-shrink-0"
         style={{
-          paddingTop: `max(1rem, env(safe-area-inset-top))`,
-          paddingLeft: `max(1rem, env(safe-area-inset-left))`,
-          paddingRight: `max(1rem, env(safe-area-inset-right))`,
-          paddingBottom: `max(0.5rem, env(safe-area-inset-bottom))`
+          paddingTop: `env(safe-area-inset-top, 0px)`,
+          paddingLeft: `env(safe-area-inset-left, 0px)`,
+          paddingRight: `env(safe-area-inset-right, 0px)`
         }}
       >
   <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white">
