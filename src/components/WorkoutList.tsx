@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Workout } from "../types";
 import { workoutClipboard } from "../lib/workoutClipboard";
+import LinkifyText from "./LinkifyText";
 
 interface WorkoutListProps {
   workouts: Workout[];
@@ -226,7 +227,7 @@ export default function WorkoutList({ workouts, onEdit, onDelete }: WorkoutListP
                         </div>
                       </div>
                       {exercise.notes && (
-                        <p className="text-sm text-muted italic">{exercise.notes}</p>
+                        <p className="text-sm text-muted italic"><LinkifyText text={exercise.notes} /></p>
                       )}
                     </div>
                   ))}
@@ -236,7 +237,7 @@ export default function WorkoutList({ workouts, onEdit, onDelete }: WorkoutListP
               {workout.notes && (
                 <div className="mt-4 pt-4 border-t border-subtle">
                   <h4 className="text-sm font-medium text-muted mb-2">Workout Notes</h4>
-                  <p className="text-sm text-muted italic">{workout.notes}</p>
+                  <p className="text-sm text-muted italic"><LinkifyText text={workout.notes} /></p>
                 </div>
               )}
             </div>

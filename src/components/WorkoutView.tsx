@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Workout } from "../types";
+import LinkifyText from "./LinkifyText";
 
 interface WorkoutViewProps {
   workout: Workout;
@@ -216,7 +217,7 @@ export default function WorkoutView({ workout, onUpdate, onEdit, onClose }: Work
                   {/* Exercise Notes */}
                   {exercise.notes && (
                     <div className="mt-3 p-3 bg-gray-600 rounded-lg">
-                      <p className="text-sm text-gray-300 italic">{exercise.notes}</p>
+                      <p className="text-sm text-gray-300 italic"><LinkifyText text={exercise.notes} /></p>
                     </div>
                   )}
                 </div>
@@ -228,7 +229,7 @@ export default function WorkoutView({ workout, onUpdate, onEdit, onClose }: Work
           {localWorkout.notes && (
             <div className="mt-6 p-4 bg-gray-700 rounded-lg">
               <h4 className="text-sm font-medium text-gray-300 mb-2">Workout Notes</h4>
-              <p className="text-sm text-gray-400 italic">{localWorkout.notes}</p>
+              <p className="text-sm text-gray-400 italic"><LinkifyText text={localWorkout.notes} /></p>
             </div>
           )}
         </div>
