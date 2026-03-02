@@ -228,6 +228,60 @@ export class DatabaseService {
     }
   }
 
+  async updateSingleExercise(workoutId: string, exercise: Exercise): Promise<boolean> {
+    try {
+      const currentUserId = await this.getCurrentUserId();
+      if (!currentUserId) {
+        console.error('No authenticated user found');
+        return false;
+      }
+
+      // Verify the workout belongs to the current user
+      const { data: workout, error: workoutCheckError } = await this.supabase
+        .from('workouts')
+        .select('id')
+        .eq('id', workoutId)
+        .eq('user_id', currentUserId)
+        .single();
+
+      if (workoutCheckError || !workout) {
+        console.error('Workout not found or access denied');
+        return false;
+      }
+
+      // Update the single exercise
+      const { error } = await this.supabase
+        .from('exercises')
+        .update({
+          name: exercise.name,
+          sets: exercise.sets,
+          reps: exercise.reps,
+          reps_per_set: exercise.repsPerSet || null,
+          weight: exercise.weight || null,
+          notes: exercise.notes || null,
+          completed_sets: exercise.completedSets || Array(exercise.sets).fill(false)
+        })
+        .eq('id', exercise.id)
+        .eq('workout_id', workoutId);
+
+      if (error) throw error;
+
+      // Update workout's updated_at timestamp
+      const { error: timestampError } = await this.supabase
+        .from('workouts')
+        .update({ updated_at: new Date().toISOString() })
+        .eq('id', workoutId)
+        .eq('user_id', currentUserId);
+
+      if (timestampError) throw timestampError;
+
+      return true;
+    } catch (error) {
+      console.error('Error updating single exercise:', error);
+      return false;
+    }
+  }
+
   // User operations
   async createUser(email: string): Promise<boolean> {
     try {

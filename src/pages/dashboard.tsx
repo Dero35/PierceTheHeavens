@@ -1,7 +1,7 @@
 import { useState, useEffect, type ReactElement } from "react";
 import { useRouter } from "next/router";
 import Head from "next/head";
-import { Workout, User, VaultEntry, NutritionProfile, NutritionEntry, WeeklyNutritionSummary } from "../types";
+import { Workout, User, VaultEntry, NutritionProfile, NutritionEntry, WeeklyNutritionSummary, Exercise } from "../types";
 import { dbService } from "../lib/database";
 import { authService } from "../lib/auth";
 import Calendar from "../components/Calendar";
@@ -233,6 +233,20 @@ export default function Dashboard() {
     } catch (error) {
       console.error('Error updating workout:', error);
       alert('Failed to update workout progress. Please try again.');
+    }
+  };
+
+  const handleQuickEditExercise = async (workoutId: string, exercise: Exercise): Promise<boolean> => {
+    try {
+      const success = await dbService.updateSingleExercise(workoutId, exercise);
+      if (success) {
+        await loadWorkouts(); // Refresh workouts from database
+        return true;
+      }
+      return false;
+    } catch (error) {
+      console.error('Error quick editing exercise:', error);
+      return false;
     }
   };
 
@@ -690,6 +704,7 @@ export default function Dashboard() {
             onUpdate={handleWorkoutUpdate}
             onEdit={handleWorkoutEdit}
             onClose={() => setViewingWorkout(null)}
+            onQuickEditExercise={handleQuickEditExercise}
           />
         )}
 

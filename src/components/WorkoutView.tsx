@@ -1,18 +1,21 @@
 import { useState } from "react";
-import { Workout } from "../types";
+import { Workout, Exercise } from "../types";
 import LinkifyText from "./LinkifyText";
+import QuickEditExercise from "./QuickEditExercise";
 
 interface WorkoutViewProps {
   workout: Workout;
   onUpdate: (workout: Workout) => void;
   onEdit: (workout: Workout) => void;
   onClose: () => void;
+  onQuickEditExercise?: (workoutId: string, exercise: Exercise) => Promise<boolean>;
 }
 
-export default function WorkoutView({ workout, onUpdate, onEdit, onClose }: WorkoutViewProps) {
+export default function WorkoutView({ workout, onUpdate, onEdit, onClose, onQuickEditExercise }: WorkoutViewProps) {
   // Edit mode state for potential future inline editing features
   // const [isEditMode, setIsEditMode] = useState(false);
   const [localWorkout, setLocalWorkout] = useState<Workout>(workout);
+  const [quickEditingExercise, setQuickEditingExercise] = useState<Exercise | null>(null);
 
   const toggleSetCompletion = (exerciseId: string, setIndex: number) => {
     const updatedWorkout = {
@@ -71,6 +74,36 @@ export default function WorkoutView({ workout, onUpdate, onEdit, onClose }: Work
     
     setLocalWorkout(updatedWorkout);
     onUpdate(updatedWorkout);
+  };
+
+  const handleQuickEditSave = async (updatedExercise: Exercise) => {
+    if (onQuickEditExercise) {
+      const success = await onQuickEditExercise(localWorkout.id, updatedExercise);
+      if (success) {
+        // Update local state
+        const updatedWorkout = {
+          ...localWorkout,
+          exercises: localWorkout.exercises.map(ex =>
+            ex.id === updatedExercise.id ? updatedExercise : ex
+          )
+        };
+        setLocalWorkout(updatedWorkout);
+        setQuickEditingExercise(null);
+      } else {
+        alert('Failed to save exercise changes. Please try again.');
+      }
+    } else {
+      // Fallback: just update locally without persisting
+      const updatedWorkout = {
+        ...localWorkout,
+        exercises: localWorkout.exercises.map(ex =>
+          ex.id === updatedExercise.id ? updatedExercise : ex
+        )
+      };
+      setLocalWorkout(updatedWorkout);
+      onUpdate(updatedWorkout);
+      setQuickEditingExercise(null);
+    }
   };
 
   const formatDate = (dateString: string) => {
@@ -172,12 +205,24 @@ export default function WorkoutView({ workout, onUpdate, onEdit, onClose }: Work
                         )}
                       </p>
                     </div>
-                    <div className="text-right">
-                      <div className="text-sm text-gray-300">
-                        {completedCount} / {exercise.sets} sets
-                      </div>
-                      <div className="text-xs text-gray-400">
-                        {Math.round((completedCount / exercise.sets) * 100)}% complete
+                    <div className="flex items-center space-x-3">
+                      {/* Quick Edit Button */}
+                      <button
+                        onClick={() => setQuickEditingExercise(exercise)}
+                        className="p-2 text-gray-400 hover:text-blue-400 hover:bg-gray-600 rounded-md transition-colors"
+                        title="Quick Edit"
+                      >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                      </button>
+                      <div className="text-right">
+                        <div className="text-sm text-gray-300">
+                          {completedCount} / {exercise.sets} sets
+                        </div>
+                        <div className="text-xs text-gray-400">
+                          {Math.round((completedCount / exercise.sets) * 100)}% complete
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -234,6 +279,15 @@ export default function WorkoutView({ workout, onUpdate, onEdit, onClose }: Work
           )}
         </div>
       </div>
+
+      {/* Quick Edit Modal */}
+      {quickEditingExercise && (
+        <QuickEditExercise
+          exercise={quickEditingExercise}
+          onSave={handleQuickEditSave}
+          onCancel={() => setQuickEditingExercise(null)}
+        />
+      )}
     </div>
   );
 }
