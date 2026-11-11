@@ -1,27 +1,88 @@
 @import "tailwindcss";
 
-@layer base {
-  :root {
-    --color-bg: #050505;
-    --color-surface: #101010;
-    --color-panel: #161616;
-    --color-surface-hover: #181818;
-    --color-panel-hover: #1f1f1f;
-    --color-input: #141414;
-    --color-input-hover: #1c1c1c;
-    --color-border: #262626;
-    --color-muted: #a1a1aa;
-    --color-muted-strong: #d4d4d8;
-    --color-text: #f5f5f5;
-    --color-heading: #ffffff;
-    --color-accent: #14c96b;
-    --color-accent-hover: #0ea25a;
-    --color-accent-soft: #0b3a27;
-    --color-success: #22c55e;
-    --color-warning: #fbbf24;
-    --color-danger: #dc2626;
-  }
+/* =====================================================================
+   DESIGN TOKENS: the single source of truth for the visual design.
+   The values are the current theme. The redesign only swaps these values.
+   `static` = always emitted as CSS variables, so var(--color-…) also works
+   in inline styles and in the legacy CSS below.
+   Every --color-* token generates Tailwind utilities, e.g.
+   bg-surface, text-muted, border-border, ring-accent, bg-accent/15.
+   ===================================================================== */
+@theme static {
+  --color-bg: #050505;
+  --color-surface: #101010;
+  --color-surface-hover: #181818;
+  --color-panel: #161616;
+  --color-panel-hover: #1f1f1f;
+  --color-input: #141414;
+  --color-input-hover: #1c1c1c;
+  --color-border: #262626;
+  --color-text: #f5f5f5;
+  --color-heading: #ffffff;
+  --color-muted: #a1a1aa;
+  --color-muted-strong: #d4d4d8;
+  --color-accent: #14c96b;
+  --color-accent-hover: #0ea25a;
+  --color-accent-soft: #0b3a27;
+  --color-on-accent: #ffffff;
+  --color-success: #22c55e;
+  --color-warning: #fbbf24;
+  --color-danger: #dc2626;
 
+  --animate-sheet-in: sheet-in 280ms cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-sheet-out: sheet-out 200ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  --animate-dialog-in: dialog-in 180ms ease-out;
+  --animate-dialog-out: dialog-out 140ms ease-in forwards;
+  --animate-fade-in: fade-in 200ms ease-out;
+  --animate-fade-out: fade-out 200ms ease-in forwards;
+  --animate-toast-in: toast-in 240ms cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-toast-out: fade-out 160ms ease-in forwards;
+
+  @keyframes sheet-in {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  @keyframes sheet-out {
+    from { transform: translateY(0); }
+    to { transform: translateY(100%); }
+  }
+  @keyframes dialog-in {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes dialog-out {
+    from { opacity: 1; transform: scale(1); }
+    to { opacity: 0; transform: scale(0.96); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(-12px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+}
+
+/* Safe areas (Dynamic Island / home indicator). Requires viewport-fit=cover. */
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@utility pl-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+}
+@utility pr-safe {
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+@layer base {
   html {
     overflow: hidden;
     -webkit-text-size-adjust: 100%;
@@ -54,8 +115,20 @@
     background-color: var(--color-accent);
     color: var(--color-heading);
   }
+
+  /* No grey flash on tap in iOS */
+  button,
+  a,
+  [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+  }
 }
 
+/* =====================================================================
+   LEGACY (pre-redesign): hand-written utilities and remaps of old
+   gray/blue Tailwind classes, used by components that haven't been
+   rewritten yet. Delete each rule once nothing uses it.
+   ===================================================================== */
 @layer utilities {
   .h-screen-dvh {
     height: 100vh;
@@ -286,7 +359,9 @@
   }
 }
 
-/* Additional mobile-friendly styles */
+/* Additional mobile-friendly styles.
+   NOTE: unlayered, so it beats Tailwind utilities (inputs stay 16px = no iOS zoom,
+   and rounded-* has no effect on inputs). Revisit when inputs get redesigned. */
 input, textarea, select {
   font-size: 16px; /* Prevents zoom on iOS */
   appearance: none;

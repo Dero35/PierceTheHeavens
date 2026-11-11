@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { Workout } from "../types";
 import { workoutClipboard } from "../lib/workoutClipboard";
 import LinkifyText from "./LinkifyText";
+import { useDialogs } from "./ui/Dialogs";
+import { useToast } from "./ui/Toast";
 
 interface WorkoutListProps {
   workouts: Workout[];
@@ -14,6 +16,8 @@ export default function WorkoutList({ workouts, onEdit, onDelete }: WorkoutListP
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const { confirm } = useDialogs();
+  const toast = useToast();
 
   const filteredWorkouts = useMemo(() => {
     const start = startDate ? new Date(`${startDate}T00:00:00`) : null;
@@ -53,16 +57,21 @@ export default function WorkoutList({ workouts, onEdit, onDelete }: WorkoutListP
     });
   };
 
-  const handleDelete = (id: string, workoutName: string) => {
-    if (confirm(`Are you sure you want to delete the workout "${workoutName}"?`)) {
+  const handleDelete = async (id: string, workoutName: string) => {
+    const confirmed = await confirm({
+      title: "Delete workout?",
+      message: `"${workoutName}" will be permanently deleted.`,
+      confirmLabel: "Delete",
+      destructive: true,
+    });
+    if (confirmed) {
       onDelete(id);
     }
   };
 
   const handleCopyWorkout = (workout: Workout) => {
     workoutClipboard.copyWorkout(workout);
-    // TODO: Replace with proper toast notification
-    alert(`Copied "${workout.name}" to clipboard!`);
+    toast.success(`Copied "${workout.name}". Tap a free day in the calendar to paste it.`);
   };
 
   if (workouts.length === 0) {

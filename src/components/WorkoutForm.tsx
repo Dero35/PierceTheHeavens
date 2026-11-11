@@ -16,6 +16,7 @@ import {
 } from '@dnd-kit/sortable';
 import { Workout, Exercise } from "../types";
 import DraggableExercise from "./DraggableExercise";
+import { useToast } from "./ui/Toast";
 
 interface WorkoutFormProps {
   selectedDate: string | null;
@@ -29,6 +30,7 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [notes, setNotes] = useState('');
   const [duration, setDuration] = useState('');
+  const toast = useToast();
 
   // Drag and drop sensors
   const sensors = useSensors(
@@ -159,7 +161,7 @@ export default function WorkoutForm({ selectedDate, editingWorkout, onSave, onCa
     e.preventDefault();
     
     if (!workoutName || exercises.length === 0) {
-      alert('Please add a workout name and at least one exercise');
+      toast.error('Add a workout name and at least one exercise.');
       return;
     }
 

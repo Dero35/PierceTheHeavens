@@ -2,6 +2,17 @@ import { Workout, ClipboardData } from '../types';
 
 const CLIPBOARD_KEY = 'pierce_workouts_clipboard';
 
+/** Fired on window whenever the workout clipboard changes (copy / clear). */
+export const CLIPBOARD_EVENT = 'pth:clipboard-change';
+
+const notifyChange = () => {
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(CLIPBOARD_EVENT));
+};
+
+/** Raw stored value, for useSyncExternalStore (strings compare by value). */
+export const getClipboardSnapshot = (): string | null =>
+  typeof window === 'undefined' ? null : localStorage.getItem(CLIPBOARD_KEY);
+
 export class WorkoutClipboardService {
   // Generate new UUID for copied workouts (PostgreSQL compatible)
   private generateUUID(): string {
@@ -22,9 +33,7 @@ export class WorkoutClipboardService {
     };
     
     localStorage.setItem(CLIPBOARD_KEY, JSON.stringify(clipboardData));
-    
-    // Show notification (basic for now)
-    console.log(`Copied workout: ${workout.name}`);
+    notifyChange();
   }
 
   // Copy multiple workouts to clipboard
@@ -36,8 +45,7 @@ export class WorkoutClipboardService {
     };
     
     localStorage.setItem(CLIPBOARD_KEY, JSON.stringify(clipboardData));
-    
-    console.log(`Copied ${workouts.length} workouts`);
+    notifyChange();
   }
 
   // Get clipboard data
@@ -113,6 +121,7 @@ export class WorkoutClipboardService {
   // Clear clipboard
   clearClipboard(): void {
     localStorage.removeItem(CLIPBOARD_KEY);
+    notifyChange();
   }
 
   // Get clipboard summary for UI display

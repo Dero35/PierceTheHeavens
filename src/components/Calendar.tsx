@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Workout } from "../types";
 import { workoutClipboard } from "../lib/workoutClipboard";
+import { useDialogs } from "./ui/Dialogs";
 
 interface CalendarProps {
   workouts: Workout[];
@@ -58,6 +59,7 @@ export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWork
   const [currentDate, setCurrentDate] = useState(new Date());
   const mobileWeekContainerRef = useRef<HTMLDivElement | null>(null);
   const todayRef = useRef<HTMLDivElement | null>(null);
+  const { choose } = useDialogs();
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -81,28 +83,34 @@ export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWork
 
   const handlePasteToDate = (date: string) => {
     if (!workoutClipboard.hasClipboardData() || !onPasteWorkouts) return;
-    
+
     const pastedWorkouts = workoutClipboard.pasteWorkouts(date);
     if (pastedWorkouts.length > 0) {
-      onPasteWorkouts(pastedWorkouts);
-      // TODO: Replace with proper toast notification
-      alert(`Pasted ${pastedWorkouts.length} workout(s) to ${new Date(date).toLocaleDateString()}`);
+      onPasteWorkouts(pastedWorkouts); // the dashboard shows the result toast
     }
   };
 
-  const handleDateClick = (date: string) => {
-    const hasClipboard = workoutClipboard.hasClipboardData();
+  const handleDateClick = async (date: string) => {
     const existingWorkout = getWorkoutForDate(date);
-    
-    if (hasClipboard && !existingWorkout) {
-      // Show paste option if there's clipboard data and no existing workout
+
+    if (onPasteWorkouts && !existingWorkout && workoutClipboard.hasClipboardData()) {
+      // Something is copied and the day is free: paste it or start a new workout
       const clipboardSummary = workoutClipboard.getClipboardSummary();
-      if (confirm(`Paste "${clipboardSummary}" to ${new Date(date).toLocaleDateString()}?`)) {
+      const choice = await choose<'paste' | 'new'>({
+        title: new Date(date).toLocaleDateString(),
+        message: `You have "${clipboardSummary}" copied.`,
+        actions: [
+          { label: `Paste "${clipboardSummary}"`, value: 'paste', variant: 'primary' },
+          { label: 'New workout', value: 'new', variant: 'secondary' },
+        ],
+      });
+      if (choice === 'paste') {
         handlePasteToDate(date);
         return;
       }
+      if (choice === null) return; // cancelled
     }
-    
+
     // Default behavior - create new workout
     onDateSelect(date);
   };

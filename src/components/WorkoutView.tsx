@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Workout, Exercise } from "../types";
 import LinkifyText from "./LinkifyText";
 import QuickEditExercise from "./QuickEditExercise";
+import { useToast } from "./ui/Toast";
 
 interface WorkoutViewProps {
   workout: Workout;
@@ -16,6 +17,7 @@ export default function WorkoutView({ workout, onUpdate, onEdit, onClose, onQuic
   // const [isEditMode, setIsEditMode] = useState(false);
   const [localWorkout, setLocalWorkout] = useState<Workout>(workout);
   const [quickEditingExercise, setQuickEditingExercise] = useState<Exercise | null>(null);
+  const toast = useToast();
 
   const toggleSetCompletion = (exerciseId: string, setIndex: number) => {
     const updatedWorkout = {
@@ -90,7 +92,7 @@ export default function WorkoutView({ workout, onUpdate, onEdit, onClose, onQuic
         setLocalWorkout(updatedWorkout);
         setQuickEditingExercise(null);
       } else {
-        alert('Failed to save exercise changes. Please try again.');
+        toast.error("Couldn't save the exercise. Please try again.");
       }
     } else {
       // Fallback: just update locally without persisting
