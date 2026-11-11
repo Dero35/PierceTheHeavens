@@ -1,20 +1,24 @@
 import type { ButtonHTMLAttributes } from "react";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger";
-type Size = "sm" | "md" | "lg";
+type Variant = "primary" | "secondary" | "tonal" | "danger" | "ghost";
+type Size = "sm" | "md" | "lg" | "xl";
 
+// UI kit: one primary (green) action per screen; the rest secondary or tonal.
+// Destructive = danger, always behind a confirmation.
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-accent text-on-accent hover:bg-accent-hover",
-  secondary: "border border-border bg-panel text-heading hover:bg-panel-hover",
-  ghost: "text-muted-strong hover:bg-panel-hover hover:text-heading",
-  danger: "bg-danger text-white hover:bg-danger/90",
+  primary: "bg-accent font-bold text-on-accent hover:bg-accent-hover",
+  secondary: "border border-line-strong bg-surface-2 font-semibold text-fg hover:bg-surface-3",
+  tonal: "bg-accent-soft font-semibold text-accent-text hover:bg-accent/20",
+  danger: "bg-danger-soft font-semibold text-danger hover:bg-danger/20",
+  ghost: "font-semibold text-fg-2 hover:bg-surface-2 hover:text-fg",
 };
 
-// md and up meet the 44 pt minimum touch target.
+// md and up meet the 44 pt touch target. lg/xl = primary actions (52 / 56).
 const SIZES: Record<Size, string> = {
-  sm: "h-9 px-3 text-sm",
-  md: "h-11 px-4 text-[15px]",
-  lg: "h-12 px-5 text-base",
+  sm: "h-9 rounded-field px-3 text-sm",
+  md: "h-11 rounded-field px-4 text-sm",
+  lg: "h-[52px] rounded-button px-5 text-base",
+  xl: "h-14 rounded-2xl px-6 text-base",
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -43,7 +47,7 @@ export default function Button({
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={[
-        "inline-flex select-none items-center justify-center gap-2 rounded-xl font-semibold transition",
+        "inline-flex select-none items-center justify-center gap-2 transition",
         "active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
         VARIANTS[variant],

@@ -89,9 +89,9 @@ export function useToast(): ToastApi {
 }
 
 const KIND_ICON: Record<ToastKind, ReactNode> = {
-  success: <CheckCircleIcon className="h-5 w-5 text-success" />,
+  success: <CheckCircleIcon className="h-5 w-5 text-accent" />,
   error: <AlertCircleIcon className="h-5 w-5 text-danger" />,
-  info: <InfoCircleIcon className="h-5 w-5 text-accent" />,
+  info: <InfoCircleIcon className="h-5 w-5 text-fg-2" />,
 };
 
 function ToastView({ toast, onDismiss }: { toast: ToastItem; onDismiss: () => void }) {
@@ -99,7 +99,7 @@ function ToastView({ toast, onDismiss }: { toast: ToastItem; onDismiss: () => vo
   return (
     <div
       role={kind === "error" ? "alert" : "status"}
-      className={`pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-2xl border border-border bg-panel py-3 pl-4 pr-2 text-sm text-text shadow-xl ${
+      className={`pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-2xl border border-line-strong bg-surface-2 py-3 pl-4 pr-2 text-sm text-fg shadow-xl ${
         toast.leaving ? "animate-toast-out" : "animate-toast-in"
       }`}
     >
@@ -112,7 +112,7 @@ function ToastView({ toast, onDismiss }: { toast: ToastItem; onDismiss: () => vo
             toast.action?.onClick();
             onDismiss();
           }}
-          className="shrink-0 rounded-lg px-2.5 py-1.5 font-semibold text-accent transition-colors hover:bg-accent-soft"
+          className="shrink-0 rounded-lg px-2.5 py-1.5 font-semibold text-accent-text transition-colors hover:bg-accent-soft"
         >
           {toast.action.label}
         </button>
@@ -121,7 +121,7 @@ function ToastView({ toast, onDismiss }: { toast: ToastItem; onDismiss: () => vo
         type="button"
         onClick={onDismiss}
         aria-label="Dismiss"
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:text-heading"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-fg-3 transition-colors hover:text-fg"
       >
         <CloseIcon className="h-4 w-4" />
       </button>

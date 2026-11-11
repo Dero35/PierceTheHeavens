@@ -5,7 +5,7 @@ import Sheet, { useSheet } from "./Sheet";
 export interface ChoiceAction<T> {
   label: string;
   value: T;
-  variant?: "primary" | "secondary" | "danger";
+  variant?: "primary" | "secondary" | "tonal" | "danger";
 }
 
 export interface ChooseOptions<T> {
@@ -114,7 +114,7 @@ function DialogBody({ options, onPick }: { options: ChooseOptions<unknown>; onPi
   const { close } = useSheet();
   return (
     <div>
-      {options.message && <div className="text-[15px] leading-relaxed text-muted-strong">{options.message}</div>}
+      {options.message && <div className="text-[15px] leading-relaxed text-fg-2">{options.message}</div>}
       <div className="mt-5 flex flex-col gap-2">
         {options.actions.map((action) => (
           <Button

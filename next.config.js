@@ -4,6 +4,12 @@ const nextConfig = {
   images: {
     unoptimized: true
   },
+  async redirects() {
+    return [
+      // The app used to live at /dashboard (old bookmarks, installed PWAs)
+      { source: '/dashboard/:path*', destination: '/calendar/', permanent: false }
+    ];
+  },
   async headers() {
     return [
       {

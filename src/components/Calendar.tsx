@@ -86,7 +86,7 @@ export default function Calendar({ workouts, onDateSelect, onWorkoutView, onWork
 
     const pastedWorkouts = workoutClipboard.pasteWorkouts(date);
     if (pastedWorkouts.length > 0) {
-      onPasteWorkouts(pastedWorkouts); // the dashboard shows the result toast
+      onPasteWorkouts(pastedWorkouts); // the page shows the result toast
     }
   };
 

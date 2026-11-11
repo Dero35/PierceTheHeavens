@@ -20,7 +20,7 @@ export default function Document() {
         <link rel="icon" href="/logo.png" type="image/png" />
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="apple-touch-icon" href="/logo.png" />
-        <meta name="theme-color" content="#1f2937" />
+        <meta name="theme-color" content="#0b0b0b" />
         
         {/* SEO Meta Tags */}
         <meta name="description" content="Pierce The Heavens - Your Ultimate Workout Tracker. Track workouts, achieve goals, and reach new heights." />

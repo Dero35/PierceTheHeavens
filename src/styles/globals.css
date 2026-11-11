@@ -1,33 +1,68 @@
 @import "tailwindcss";
 
 /* =====================================================================
-   DESIGN TOKENS: the single source of truth for the visual design.
-   The values are the current theme. The redesign only swaps these values.
-   `static` = always emitted as CSS variables, so var(--color-…) also works
-   in inline styles and in the legacy CSS below.
-   Every --color-* token generates Tailwind utilities, e.g.
-   bg-surface, text-muted, border-border, ring-accent, bg-accent/15.
+   DESIGN TOKENS: UI kit "Pierce The Heavens — mobile" (Claude Design).
+   `static` = always emitted as CSS variables, so var(--color-…) also
+   works in inline styles and in the legacy CSS below.
+   Every token generates Tailwind utilities: bg-surface-2, text-fg-3,
+   border-line, rounded-card, shadow-accent, bg-accent/20 …
    ===================================================================== */
 @theme static {
-  --color-bg: #050505;
-  --color-surface: #101010;
-  --color-surface-hover: #181818;
-  --color-panel: #161616;
-  --color-panel-hover: #1f1f1f;
-  --color-input: #141414;
-  --color-input-hover: #1c1c1c;
-  --color-border: #262626;
-  --color-text: #f5f5f5;
-  --color-heading: #ffffff;
-  --color-muted: #a1a1aa;
-  --color-muted-strong: #d4d4d8;
-  --color-accent: #14c96b;
-  --color-accent-hover: #0ea25a;
-  --color-accent-soft: #0b3a27;
-  --color-on-accent: #ffffff;
-  --color-success: #22c55e;
+  /* Surfaces */
+  --color-bg: #0b0b0b;          /* screen background */
+  --color-surface: #151515;     /* cards, sheets */
+  --color-surface-2: #1c1c1c;   /* fields, tiles inside cards */
+  --color-surface-3: #242424;   /* set cells, ± buttons */
+  --color-segment: #262626;     /* active segment */
+  --color-bar: rgb(13 13 13 / 0.94); /* translucent bars (with backdrop blur) */
+
+  /* Lines */
+  --color-line: #222222;
+  --color-line-strong: #2e2e2e;
+  --color-line-input: #2a2a2a;
+  --color-line-dashed: #3a3a3a;
+
+  /* Text */
+  --color-fg: #f5f5f5;
+  --color-fg-2: #a3a3a3;        /* descriptions, inactive chips */
+  --color-fg-3: #8a8a8a;        /* metadata; darkest grey with 4.5:1 */
+
+  /* Accent & status */
+  --color-accent: #22c55e;
+  --color-accent-hover: #16a34a;
+  --color-on-accent: #04130a;   /* text on accent (white only gives 2.3:1) */
+  --color-accent-soft: rgb(34 197 94 / 0.12);
+  --color-accent-text: #4ade80; /* green text on accent-soft */
+  --color-cardio: #15803d;
+  --color-danger: #f43f5e;      /* deleting only */
+  --color-danger-soft: rgb(244 63 94 / 0.12);
   --color-warning: #fbbf24;
-  --color-danger: #dc2626;
+
+  /* Legacy aliases for components that haven't been rewritten yet. Remove with them. */
+  --color-text: #f5f5f5;
+  --color-heading: #f5f5f5;
+  --color-muted: #a3a3a3;
+  --color-muted-strong: #d4d4d4;
+  --color-border: #222222;
+  --color-panel: #151515;
+  --color-panel-hover: #1c1c1c;
+  --color-surface-hover: #1c1c1c;
+  --color-input: #1c1c1c;
+  --color-input-hover: #242424;
+  --color-success: #22c55e;
+
+  /* Type: Montserrat for headings, Inter for UI and numbers */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+
+  /* Radii */
+  --radius-field: 12px;   /* fields, secondary buttons */
+  --radius-button: 14px;  /* primary buttons */
+  --radius-tile: 18px;    /* tiles and exercise cards */
+  --radius-card: 20px;    /* cards */
+  --radius-sheet: 24px;   /* sheets, big cards */
+
+  --shadow-accent: 0 8px 24px rgb(34 197 94 / 0.28);
 
   --animate-sheet-in: sheet-in 280ms cubic-bezier(0.32, 0.72, 0, 1);
   --animate-sheet-out: sheet-out 200ms cubic-bezier(0.4, 0, 1, 1) forwards;
@@ -68,6 +103,43 @@
   }
 }
 
+/* Text styles from the UI kit */
+@utility type-display {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+@utility type-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 700;
+}
+@utility type-section {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+}
+@utility type-body {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+}
+@utility type-meta {
+  font-size: 13px;
+  line-height: 18px;
+}
+@utility type-label {
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 /* Safe areas (Dynamic Island / home indicator). Requires viewport-fit=cover. */
 @utility pt-safe {
   padding-top: env(safe-area-inset-top, 0px);
@@ -80,6 +152,10 @@
 }
 @utility pr-safe {
   padding-right: env(safe-area-inset-right, 0px);
+}
+/* Bottom padding for screens with the tab bar (bar 58px + breathing room) */
+@utility pb-tabbar {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
 }
 
 @layer base {
@@ -95,8 +171,8 @@
 
   body {
     background: var(--color-bg);
-    color: var(--color-text);
-    font-family: var(--font-primary, 'Montserrat'), Arial, Helvetica, sans-serif;
+    color: var(--color-fg);
+    font-family: var(--font-sans);
     overflow: hidden;
     position: fixed;
     top: 0;
@@ -113,7 +189,7 @@
 
   ::selection {
     background-color: var(--color-accent);
-    color: var(--color-heading);
+    color: var(--color-on-accent);
   }
 
   /* No grey flash on tap in iOS */
@@ -121,6 +197,16 @@
   a,
   [role="button"] {
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /* 16px = no iOS zoom on focus. In the base layer so utilities (rounded-*, text-*) can override it. */
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+    appearance: none;
+    -webkit-appearance: none;
+    border-radius: 0;
   }
 }
 
@@ -140,40 +226,8 @@
     min-height: -webkit-fill-available;
   }
 
-  .bg-surface {
-    background-color: var(--color-surface);
-  }
-
-  .bg-panel {
-    background-color: var(--color-panel);
-  }
-
   .bg-app {
     background-color: var(--color-bg);
-  }
-
-  .bg-accent-soft {
-    background-color: var(--color-accent-soft);
-  }
-
-  .bg-input {
-    background-color: var(--color-input);
-  }
-
-  .border-muted-strong {
-    border-color: var(--color-muted-strong);
-  }
-
-  .hover\:bg-accent:hover {
-    background-color: var(--color-accent);
-  }
-
-  .hover\:bg-accent-hover:hover {
-    background-color: var(--color-accent-hover);
-  }
-
-  .hover\:bg-accent-soft:hover {
-    background-color: var(--color-accent-soft);
   }
 
   .hover\:bg-panel:hover {
@@ -182,10 +236,6 @@
 
   .hover\:bg-surface:hover {
     background-color: var(--color-surface-hover);
-  }
-
-  .bg-accent {
-    background-color: var(--color-accent);
   }
 
   .bg-gray-900 {
@@ -197,7 +247,7 @@
   }
 
   .bg-gray-700 {
-    background-color: var(--color-surface) !important;
+    background-color: var(--color-surface-2) !important;
   }
 
   .bg-gray-600 {
@@ -218,14 +268,6 @@
     color: var(--color-heading) !important;
   }
 
-  .text-muted {
-    color: var(--color-muted);
-  }
-
-  .text-heading {
-    color: var(--color-heading);
-  }
-
   .text-gray-500,
   .text-gray-400 {
     color: var(--color-muted) !important;
@@ -235,10 +277,6 @@
     color: var(--color-muted-strong) !important;
   }
 
-  .text-accent {
-    color: var(--color-accent);
-  }
-
   .border-subtle {
     border-color: var(--color-border);
   }
@@ -246,22 +284,6 @@
   .border-gray-700,
   .border-gray-600 {
     border-color: var(--color-border) !important;
-  }
-
-  .border-accent {
-    border-color: var(--color-accent);
-  }
-
-  .ring-accent {
-    --tw-ring-color: var(--color-accent);
-  }
-
-  .hover\:border-accent:hover {
-    border-color: var(--color-accent);
-  }
-
-  .hover\:text-accent:hover {
-    color: var(--color-accent);
   }
 
   .text-blue-400 {
@@ -290,21 +312,13 @@
     --tw-ring-offset-color: var(--color-panel);
   }
 
-  .focus\:ring-accent:focus {
-    --tw-ring-color: var(--color-accent);
-  }
-
-  .focus-visible\:ring-accent:focus-visible {
-    --tw-ring-color: var(--color-accent);
-  }
-
   .placeholder-muted::placeholder {
     color: var(--color-muted);
   }
 
   .btn-primary {
     background-color: var(--color-accent);
-    color: var(--color-heading);
+    color: var(--color-on-accent);
   }
 
   .btn-primary:hover {
@@ -312,9 +326,9 @@
   }
 
   .btn-secondary {
-    background-color: var(--color-surface);
+    background-color: var(--color-surface-2);
     color: var(--color-heading);
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-line-strong);
   }
 
   .btn-secondary:hover {
@@ -359,17 +373,6 @@
   }
 }
 
-/* Additional mobile-friendly styles.
-   NOTE: unlayered, so it beats Tailwind utilities (inputs stay 16px = no iOS zoom,
-   and rounded-* has no effect on inputs). Revisit when inputs get redesigned. */
-input, textarea, select {
-  font-size: 16px; /* Prevents zoom on iOS */
-  appearance: none;
-  -webkit-appearance: none;
-  -webkit-border-radius: 0;
-  border-radius: 0;
-}
-
 /* iPhone specific fixes */
 @media (max-width: 768px) {
   body {
@@ -390,7 +393,7 @@ input, textarea, select {
   }
 }
 
-/* Custom scrollbar styling for mobile navbar */
+/* Custom scrollbar styling for horizontal chip rows */
 .overflow-x-auto {
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* Internet Explorer 10+ */
@@ -400,7 +403,6 @@ input, textarea, select {
   display: none; /* WebKit */
 }
 
-/* Smooth scrolling for mobile navbar */
 @media (max-width: 640px) {
   .overflow-x-auto {
     scroll-behavior: smooth;

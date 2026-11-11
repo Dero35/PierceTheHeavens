@@ -5,7 +5,7 @@ const DYNAMIC_CACHE = 'pierce-dynamic-v' + new Date().getTime();
 
 const urlsToCache = [
   '/',
-  '/dashboard',
+  '/calendar/',
   '/logo.png',
   '/manifest.json',
   '/favicon.ico'

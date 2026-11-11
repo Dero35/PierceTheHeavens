@@ -169,9 +169,9 @@ function SheetPanel({
           if (event.target === event.currentTarget && event.propertyName === "transform" && closing === "swipe") finish();
         }}
         className={[
-          `fixed ${z} flex max-h-[92dvh] flex-col bg-surface pb-safe text-text shadow-2xl outline-none`,
-          "inset-x-0 bottom-0 rounded-t-3xl border-t border-border",
-          "sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl sm:border sm:pb-0",
+          `fixed ${z} flex max-h-[92dvh] flex-col bg-surface pb-safe text-fg shadow-2xl outline-none`,
+          "inset-x-0 bottom-0 rounded-t-sheet border-t border-line",
+          "sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-sheet sm:border sm:pb-0",
           panelAnimation,
         ].join(" ")}
       >
@@ -182,23 +182,23 @@ function SheetPanel({
           onPointerUp={handleDragEnd}
           onPointerCancel={handleDragEnd}
         >
-          <div className="mx-auto h-1.5 w-10 rounded-full bg-border sm:hidden" aria-hidden="true" />
+          <div className="mx-auto h-1.5 w-10 rounded-full bg-line-dashed sm:hidden" aria-hidden="true" />
           {(title || !hideClose) && (
             <div className="flex items-start gap-3 pt-2">
               <div className="min-w-0 flex-1 pt-1">
                 {title && (
-                  <h2 id={titleId} className="text-lg font-semibold leading-tight text-heading">
+                  <h2 id={titleId} className="font-display text-lg font-bold leading-tight text-fg">
                     {title}
                   </h2>
                 )}
-                {description && <p className="mt-1 text-sm text-muted">{description}</p>}
+                {description && <p className="mt-1 text-sm text-fg-3">{description}</p>}
               </div>
               {!hideClose && (
                 <button
                   type="button"
                   onClick={close}
                   aria-label="Close"
-                  className="-mr-2 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-panel-hover hover:text-heading"
+                  className="-mr-2 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-fg-2 transition-colors hover:bg-surface-2 hover:text-fg"
                 >
                   <CloseIcon className="h-5 w-5" />
                 </button>
@@ -207,7 +207,7 @@ function SheetPanel({
           )}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5">{children}</div>
-        {footer && <div className="shrink-0 border-t border-border px-5 py-3">{footer}</div>}
+        {footer && <div className="shrink-0 border-t border-line px-5 py-3">{footer}</div>}
       </div>
     </SheetContext.Provider>
   );
