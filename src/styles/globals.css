@@ -133,7 +133,8 @@
    black-translucent status bar, the viewport is cut short at the bottom, so anything
    pinned with bottom: 0 floats above an empty band. In that mode (html.standalone, set by
    a script in _document) the real height is min(100lvh, 100% + top inset); elsewhere 100%.
-   `100%` is resolved where the variable is used: the viewport for fixed elements. */
+   `100%` is resolved where the variable is used: the viewport for fixed elements.
+   Since the status bar is now opaque (black) this mostly resolves to 100%; kept as a safeguard. */
 :root {
   --app-height: 100%;
 }

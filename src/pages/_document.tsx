@@ -15,7 +15,9 @@ export default function Document() {
         <link rel="manifest" href="/manifest.json" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        {/* Opaque black status bar: with black-translucent, iOS 26 draws a blurred glass layer over the
+            top of the page (content under the Dynamic Island looked blurred). Content now starts below it. */}
+        <meta name="apple-mobile-web-app-status-bar-style" content="black" />
         <meta name="apple-mobile-web-app-title" content="Pierce The Heavens" />
         
         {/* iPhone specific PWA optimizations */}
