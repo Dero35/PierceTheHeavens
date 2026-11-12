@@ -16,7 +16,7 @@ interface TabScreenProps {
 export default function TabScreen({ active, wide = false, children }: TabScreenProps) {
   return (
     <RequireAuth>
-      <div className="fixed inset-0 bg-bg text-fg">
+      <div className="app-frame bg-bg text-fg">
         <main
           className="absolute inset-x-0 bottom-0 overflow-y-auto overscroll-contain"
           style={{ top: "env(safe-area-inset-top, 0px)" }}

@@ -278,7 +278,7 @@ export default function LiveWorkout({ workout }: { workout: Workout }) {
       : formatRelativeDay(workout.date);
 
   return (
-    <div className="fixed inset-0 flex flex-col bg-bg text-fg">
+    <div className="app-frame flex flex-col bg-bg text-fg">
       <header className="z-10 shrink-0 border-b border-line bg-bar pt-safe pl-safe pr-safe backdrop-blur-xl">
         <div className="mx-auto grid h-[58px] max-w-2xl grid-cols-[88px_minmax(0,1fr)_88px] items-center gap-1 px-3">
           <IconButton label="Minimize workout" icon={<ChevronDownIcon className="h-[22px] w-[22px]" />} onClick={minimize} />
@@ -531,7 +531,7 @@ function RestTimer({ remaining, total, nextUp, onAdjust, onSkip }: RestTimerProp
     <div
       role="status"
       className="fixed inset-x-3 z-30 mx-auto max-w-2xl overflow-hidden rounded-[22px] border border-line-strong bg-surface-2 shadow-[0_16px_40px_rgb(0_0_0/0.6)]"
-      style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 12px)" }}
+      style={{ bottom: "calc(100% - var(--app-height) + env(safe-area-inset-bottom, 0px) + 12px)" }}
     >
       <div className="h-[3px] bg-segment">
         <div className="h-full bg-accent transition-[width] duration-1000 ease-linear" style={{ width: `${percent}%` }} />

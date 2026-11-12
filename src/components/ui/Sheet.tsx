@@ -160,7 +160,7 @@ function SheetPanel({
       <div
         aria-hidden="true"
         onClick={requestDismiss}
-        className={`fixed inset-0 ${z} bg-black/60 ${closing ? "animate-fade-out" : "animate-fade-in"}`}
+        className={`app-frame ${z} bg-black/60 ${closing ? "animate-fade-out" : "animate-fade-in"}`}
       />
       <div
         ref={panelRef}
@@ -176,7 +176,7 @@ function SheetPanel({
         }}
         className={[
           `fixed ${z} flex ${fullHeight ? "h-[92dvh] sm:h-[80dvh]" : "max-h-[92dvh]"} flex-col bg-surface pb-safe text-fg shadow-2xl outline-none`,
-          "inset-x-0 bottom-0 rounded-t-sheet border-t border-line",
+          "inset-x-0 bottom-frame rounded-t-sheet border-t border-line",
           "sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-sheet sm:border sm:pb-0",
           panelAnimation,
         ].join(" ")}

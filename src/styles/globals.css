@@ -128,6 +128,31 @@
   text-transform: uppercase;
 }
 
+/* Full screen height for fixed app containers.
+   iOS 26 bug (WebKit 301108): in a home-screen app with viewport-fit=cover and the
+   black-translucent status bar, the viewport is cut short at the bottom, so anything
+   pinned with bottom: 0 floats above an empty band. In that mode (html.standalone, set by
+   a script in _document) the real height is min(100lvh, 100% + top inset); elsewhere 100%.
+   `100%` is resolved where the variable is used: the viewport for fixed elements. */
+:root {
+  --app-height: 100%;
+}
+html.standalone {
+  --app-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px)));
+}
+/* A fixed container covering the whole screen (instead of fixed inset-0) */
+@utility app-frame {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--app-height);
+}
+/* Pin a fixed element to the real bottom of the screen (instead of bottom-0) */
+@utility bottom-frame {
+  bottom: calc(100% - var(--app-height));
+}
+
 /* Safe areas (Dynamic Island / home indicator). Requires viewport-fit=cover. */
 @utility pt-safe {
   padding-top: env(safe-area-inset-top, 0px);
@@ -152,9 +177,12 @@
     -webkit-text-size-adjust: 100%;
     -ms-text-size-adjust: 100%;
     height: 100%;
-    height: -webkit-fill-available;
     background-color: var(--color-bg);
     overscroll-behavior: none;
+  }
+
+  html.standalone {
+    min-height: var(--app-height);
   }
 
   body {
@@ -169,7 +197,6 @@
     bottom: 0;
     width: 100%;
     height: 100%;
-    height: -webkit-fill-available;
     margin: 0;
     padding: 0;
     overscroll-behavior: none;
@@ -198,13 +225,6 @@
   }
 }
 
-/* iPhone PWA optimizations */
-@supports (-webkit-touch-callout: none) {
-  html, body {
-    height: -webkit-fill-available;
-  }
-}
-
 /* Prevent scrolling on the app container */
 #__next {
   overflow: hidden;
@@ -215,16 +235,6 @@
   left: 0;
   right: 0;
   bottom: 0;
-}
-
-@supports (height: 100dvh) {
-  body {
-    min-height: 100dvh;
-  }
-
-  #__next {
-    min-height: 100dvh;
-  }
 }
 
 /* iPhone specific fixes */

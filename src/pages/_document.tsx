@@ -4,6 +4,13 @@ export default function Document() {
   return (
     <Html lang="en">
       <Head>
+        {/* Home-screen app (standalone)? Set before first paint; globals.css fixes the iOS 26 viewport bug in that mode */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(window.navigator.standalone||window.matchMedia('(display-mode: standalone)').matches)document.documentElement.classList.add('standalone')}catch(e){}",
+          }}
+        />
         {/* PWA */}
         <link rel="manifest" href="/manifest.json" />
         <meta name="mobile-web-app-capable" content="yes" />

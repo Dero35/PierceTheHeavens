@@ -3,6 +3,8 @@ const isDev = process.env.NODE_ENV !== 'production';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Dev only: open the dev server from a phone on the same Wi-Fi (http://<PC IP>:3000)
+  allowedDevOrigins: ['192.168.*.*', '10.*.*.*'],
   trailingSlash: true,
   images: {
     unoptimized: true

@@ -92,7 +92,7 @@ export default function Home() {
       <Head>
         <title>{`${isLogin ? "Log in" : "Sign up"} · Pierce The Heavens`}</title>
       </Head>
-      <div className="fixed inset-0 overflow-y-auto bg-bg text-fg pt-safe pb-safe pl-safe pr-safe">
+      <div className="app-frame overflow-y-auto bg-bg text-fg pt-safe pb-safe pl-safe pr-safe">
         <div className="mx-auto flex min-h-full w-full max-w-sm flex-col justify-center px-5 py-10">
           <div className="mb-10 flex flex-col items-center gap-4 text-center">
             <Image src="/logo.png" alt="" width={56} height={56} priority className="h-14 w-14" />

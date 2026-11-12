@@ -26,7 +26,7 @@ export default function TabBar({ active }: { active: TabId }) {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bar pb-safe pl-safe pr-safe backdrop-blur-xl"
+      className="fixed inset-x-0 bottom-frame z-40 border-t border-line bg-bar pb-safe pl-safe pr-safe backdrop-blur-xl"
     >
       <div className="mx-auto grid h-[58px] max-w-lg grid-cols-5 items-center px-2">
         {LEFT_TABS.map((tab) => (

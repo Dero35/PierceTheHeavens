@@ -20,7 +20,7 @@ interface TaskScreenProps {
 export default function TaskScreen({ title, onClose, closeLabel = "Close", headerRight, footer, backLabel, children }: TaskScreenProps) {
   return (
     <RequireAuth>
-      <div className="fixed inset-0 flex flex-col bg-bg text-fg">
+      <div className="app-frame flex flex-col bg-bg text-fg">
         <header className="z-10 shrink-0 border-b border-line bg-bar pt-safe pl-safe pr-safe backdrop-blur-xl">
           <div className="mx-auto flex h-14 max-w-2xl items-center gap-1 pl-2 pr-4">
             {backLabel ? (
