@@ -90,7 +90,7 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>{isLogin ? "Log in" : "Sign up"} · Pierce The Heavens</title>
+        <title>{`${isLogin ? "Log in" : "Sign up"} · Pierce The Heavens`}</title>
       </Head>
       <div className="fixed inset-0 overflow-y-auto bg-bg text-fg pt-safe pb-safe pl-safe pr-safe">
         <div className="mx-auto flex min-h-full w-full max-w-sm flex-col justify-center px-5 py-10">
