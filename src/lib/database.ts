@@ -43,10 +43,7 @@ export class DatabaseService {
         .eq('user_id', currentUserId)
         .order('date', { ascending: false });
 
-      if (error) {
-        console.error('Error fetching workouts from Supabase:', error);
-        throw error;
-      }
+      if (error) throw error;
 
       const mappedWorkouts = workouts.map((workout: Record<string, unknown>) => ({
         id: workout.id as string,
@@ -72,8 +69,8 @@ export class DatabaseService {
 
       return mappedWorkouts;
     } catch (error) {
-      console.error('Error fetching workouts:', error);
-      return [];
+      // Let the caller decide (keep what's on screen / show "try again") instead of pretending there are no workouts
+      throw error;
     }
   }
 
@@ -349,10 +346,7 @@ export class DatabaseService {
         .eq('is_public', true)
         .order('created_at', { ascending: false });
 
-      if (error) {
-        console.error('Error fetching vault entries from Supabase:', error);
-        return [];
-      }
+      if (error) throw error;
 
       return entries?.map(entry => ({
         id: entry.id,
@@ -366,8 +360,7 @@ export class DatabaseService {
         isPublic: entry.is_public
       })) || [];
     } catch (error) {
-      console.error('Unexpected error fetching vault entries:', error);
-      return [];
+      throw error;
     }
   }
 

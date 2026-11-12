@@ -19,6 +19,9 @@ export interface WorkoutStatus {
 interface AppData {
   /** False until the first load has finished. */
   loaded: boolean;
+  /** The first load failed (offline, server down). `retry` loads again. */
+  loadError: boolean;
+  retry: () => void;
   /** Newest first. */
   workouts: Workout[];
   vaultEntries: VaultEntry[];
@@ -35,6 +38,7 @@ const DataContext = createContext<AppData | null>(null);
 
 interface DataState {
   loaded: boolean;
+  loadError: boolean;
   workouts: Workout[];
   vaultEntries: VaultEntry[];
 }
@@ -52,23 +56,38 @@ const sortNewestFirst = (workouts: Workout[]) => [...workouts].sort((a, b) => b.
  * Mount it with key={userId}: a different user gets a fresh, empty store.
  */
 export function DataProvider({ userId, children }: { userId: string | null; children: ReactNode }) {
-  const [state, setState] = useState<DataState>({ loaded: false, workouts: [], vaultEntries: [] });
+  const [state, setState] = useState<DataState>({ loaded: false, loadError: false, workouts: [], vaultEntries: [] });
+  const [attempt, setAttempt] = useState(0);
   const queues = useRef(new Map<string, Promise<unknown>>());
 
   useEffect(() => {
     if (!userId) return;
     let cancelled = false;
-    Promise.all([source.getWorkouts(), source.getVaultEntries()]).then(([workouts, vaultEntries]) => {
-      if (!cancelled) setState({ loaded: true, workouts: sortNewestFirst(workouts), vaultEntries });
-    });
+    Promise.all([source.getWorkouts(), source.getVaultEntries()])
+      .then(([workouts, vaultEntries]) => {
+        if (!cancelled) setState({ loaded: true, loadError: false, workouts: sortNewestFirst(workouts), vaultEntries });
+      })
+      .catch(() => {
+        if (!cancelled) setState((current) => ({ ...current, loaded: true, loadError: true }));
+      });
     return () => {
       cancelled = true;
     };
-  }, [userId]);
+  }, [userId, attempt]);
 
+  const retry = useCallback(() => {
+    setState((current) => ({ ...current, loaded: false, loadError: false }));
+    setAttempt((value) => value + 1);
+  }, []);
+
+  /** Reload workouts from the server. On a network error the current data stays on screen. */
   const refresh = useCallback(async () => {
-    const workouts = await source.getWorkouts();
-    setState((current) => ({ ...current, workouts: sortNewestFirst(workouts) }));
+    try {
+      const workouts = await source.getWorkouts();
+      setState((current) => ({ ...current, workouts: sortNewestFirst(workouts) }));
+    } catch {
+      // offline: keep what we have rather than showing an empty calendar
+    }
   }, []);
 
   /** Run `task` after every earlier write to the same workout. */
@@ -138,8 +157,8 @@ export function DataProvider({ userId, children }: { userId: string | null; chil
   );
 
   const value = useMemo<AppData>(
-    () => ({ ...state, refresh, saveWorkout, deleteWorkout, updateExercise, setWorkoutStatus }),
-    [state, refresh, saveWorkout, deleteWorkout, updateExercise, setWorkoutStatus],
+    () => ({ ...state, retry, refresh, saveWorkout, deleteWorkout, updateExercise, setWorkoutStatus }),
+    [state, retry, refresh, saveWorkout, deleteWorkout, updateExercise, setWorkoutStatus],
   );
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;

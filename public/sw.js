@@ -1,130 +1,105 @@
-// Pierce The Heavens - Service Worker with Auto-Update
-const CACHE_NAME = 'pierce-the-heavens-v' + new Date().getTime();
-const STATIC_CACHE = 'pierce-static-v' + new Date().getTime();
-const DYNAMIC_CACHE = 'pierce-dynamic-v' + new Date().getTime();
+// Pierce The Heavens: service worker
+//
+// What it does:
+// - App pages: network first, cached copy only when offline (the app still opens in a gym basement).
+// - Build assets (/_next/static: file names contain a content hash, never change): cache first.
+// - Icons, manifest, fonts: cached, refreshed in the background.
+// - Everything else is NOT touched: Supabase API and auth requests (your workouts, your session),
+//   other sites, and any non-GET request go straight to the network and are never stored.
+//
+// Bump VERSION when this file's caching rules change; old caches are removed on activate.
+const VERSION = 'v3';
+const PAGES_CACHE = `pth-pages-${VERSION}`;
+const ASSETS_CACHE = `pth-assets-${VERSION}`;
+const CURRENT_CACHES = [PAGES_CACHE, ASSETS_CACHE];
 
-const urlsToCache = [
-  '/',
-  '/calendar/',
-  '/logo.png',
-  '/manifest.json',
-  '/favicon.ico'
-];
+const PRECACHE_PAGES = ['/', '/calendar/'];
+const PRECACHE_ASSETS = ['/logo.png', '/manifest.json', '/favicon.ico'];
 
-// Install event - cache resources and skip waiting
 self.addEventListener('install', (event) => {
-  console.log('SW: Installing new version');
-  event.waitUntil(
-    caches.open(STATIC_CACHE)
-      .then((cache) => {
-        return cache.addAll(urlsToCache);
-      })
-      .then(() => {
-        // Force the waiting service worker to become the active service worker
-        return self.skipWaiting();
-      })
-  );
-});
-
-// Activate event - clean up old caches and claim clients
-self.addEventListener('activate', (event) => {
-  console.log('SW: Activating new version');
   event.waitUntil(
     Promise.all([
-      // Clean up old caches
-      caches.keys().then((cacheNames) => {
-        return Promise.all(
-          cacheNames.map((cacheName) => {
-            if (cacheName !== STATIC_CACHE && cacheName !== DYNAMIC_CACHE) {
-              console.log('SW: Deleting old cache:', cacheName);
-              return caches.delete(cacheName);
-            }
-          })
-        );
-      }),
-      // Take control of all pages immediately
-      self.clients.claim()
+      caches.open(PAGES_CACHE).then((cache) => cache.addAll(PRECACHE_PAGES)),
+      caches.open(ASSETS_CACHE).then((cache) => cache.addAll(PRECACHE_ASSETS)),
     ])
+      .catch(() => undefined) // offline during install: caches fill up later
+      .then(() => self.skipWaiting())
   );
 });
 
-// Fetch event - network first for HTML, cache first for assets
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((names) => Promise.all(names.filter((name) => !CURRENT_CACHES.includes(name)).map((name) => caches.delete(name))))
+      .then(() => self.clients.claim())
+  );
+});
+
+const isCacheable = (response) => response && response.ok && response.type === 'basic';
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  const url = new URL(request.url);
+  if (request.method !== 'GET') return;
 
-  // Network first strategy for HTML pages (ensures fresh content)
-  if (request.headers.get('accept')?.includes('text/html')) {
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return; // Supabase, fonts CDN, other sites: never cached
+  if (url.pathname.startsWith('/api/')) return;
+
+  // App pages: network first, offline fallback to the cached copy
+  if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          // Clone and cache the response
-          const responseClone = response.clone();
-          caches.open(DYNAMIC_CACHE).then((cache) => {
-            cache.put(request, responseClone);
-          });
+          if (isCacheable(response) && !response.redirected) {
+            const copy = response.clone();
+            caches.open(PAGES_CACHE).then((cache) => cache.put(request, copy));
+          }
           return response;
         })
-        .catch(() => {
-          // Fallback to cache if network fails
-          return caches.match(request);
-        })
+        // Offline: the cached copy of this page (visited pages are kept), else the browser's offline error
+        .catch(() => caches.match(request).then((cached) => cached || Response.error()))
     );
     return;
   }
 
-  // Cache first strategy for static assets
-  if (url.pathname.match(/\.(js|css|png|jpg|jpeg|gif|svg|woff2?)$/)) {
+  // Hashed build assets never change: cache first
+  if (url.pathname.startsWith('/_next/static/')) {
     event.respondWith(
-      caches.match(request)
-        .then((response) => {
-          if (response) {
+      caches.match(request).then(
+        (cached) =>
+          cached ||
+          fetch(request).then((response) => {
+            if (isCacheable(response)) {
+              const copy = response.clone();
+              caches.open(ASSETS_CACHE).then((cache) => cache.put(request, copy));
+            }
             return response;
-          }
-          // If not in cache, fetch and cache
-          return fetch(request).then((response) => {
-            const responseClone = response.clone();
-            caches.open(STATIC_CACHE).then((cache) => {
-              cache.put(request, responseClone);
-            });
-            return response;
-          });
-        })
+          })
+      )
     );
     return;
   }
 
-  // Default: try network first, fallback to cache
-  event.respondWith(
-    fetch(request)
-      .then((response) => {
-        // Clone and cache successful responses
-        if (response.status === 200) {
-          const responseClone = response.clone();
-          caches.open(DYNAMIC_CACHE).then((cache) => {
-            cache.put(request, responseClone);
-          });
-        }
-        return response;
-      })
-      .catch(() => {
-        return caches.match(request);
-      })
-  );
+  // Icons, manifest, fonts and other public files: serve cached, refresh in the background
+  if (/\.(png|jpg|jpeg|gif|svg|ico|webp|woff2?|json)$/.test(url.pathname)) {
+    event.respondWith(
+      caches.open(ASSETS_CACHE).then((cache) =>
+        cache.match(request).then((cached) => {
+          const network = fetch(request)
+            .then((response) => {
+              if (isCacheable(response)) cache.put(request, response.clone());
+              return response;
+            })
+            .catch(() => cached);
+          return cached || network;
+        })
+      )
+    );
+  }
+  // Anything else: no respondWith → normal network request
 });
 
-// Listen for messages from the main thread
 self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
-    console.log('SW: Received skip waiting message');
-    self.skipWaiting();
-  }
-});
-
-// Periodic background sync (if supported)
-self.addEventListener('sync', (event) => {
-  if (event.tag === 'background-sync') {
-    console.log('SW: Background sync triggered');
-    // You can add background sync logic here if needed
-  }
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
