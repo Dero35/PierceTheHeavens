@@ -32,6 +32,8 @@ export interface DialogApi {
 }
 
 interface PendingRequest {
+  /** Unique per dialog, so every dialog gets a freshly mounted sheet. */
+  id: number;
   options: ChooseOptions<unknown>;
   resolve: (value: unknown) => void;
 }
@@ -42,13 +44,16 @@ export function DialogProvider({ children }: { children: ReactNode }) {
   const [request, setRequest] = useState<PendingRequest | null>(null);
   const requestRef = useRef<PendingRequest | null>(null);
   const resultRef = useRef<unknown>(null);
+  const nextId = useRef(0);
 
   const choose = useCallback(
     <T,>(options: ChooseOptions<T>) =>
       new Promise<T | null>((resolve) => {
         // A newer dialog replaces one that hasn't been answered yet.
         requestRef.current?.resolve(null);
+        nextId.current += 1;
         const next: PendingRequest = {
+          id: nextId.current,
           options: options as ChooseOptions<unknown>,
           resolve: resolve as (value: unknown) => void,
         };
@@ -90,7 +95,16 @@ export function DialogProvider({ children }: { children: ReactNode }) {
   return (
     <DialogContext.Provider value={api}>
       {children}
-      <Sheet open={request !== null} onClose={handleClosed} title={request?.options.title} layer="dialog" hideClose>
+      {/* key: a dialog opened right after another one closes (menu → "Delete…" → confirm) arrives in the
+          same render as the close; without a new key the old, already-closing sheet would be reused and stay hidden. */}
+      <Sheet
+        key={request?.id ?? 0}
+        open={request !== null}
+        onClose={handleClosed}
+        title={request?.options.title}
+        layer="dialog"
+        hideClose
+      >
         {request && (
           <DialogBody
             options={request.options}
