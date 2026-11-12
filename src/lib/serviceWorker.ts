@@ -22,6 +22,19 @@ const announceUpdate = (newWorker: ServiceWorker) => {
 export const registerServiceWorker = () => {
   if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
 
+  // In development the worker would serve cached JS from an earlier run (e.g. demo mode)
+  // while the server renders the current code: stale screens and hydration errors.
+  // So it never runs there, and a worker left over from before is removed with its caches.
+  if (process.env.NODE_ENV !== "production") {
+    navigator.serviceWorker.getRegistrations().then((registrations) => {
+      registrations.forEach((registration) => registration.unregister());
+    });
+    if ("caches" in window) {
+      caches.keys().then((names) => names.filter((name) => name.startsWith("pierce-")).forEach((name) => caches.delete(name)));
+    }
+    return;
+  }
+
   const register = async () => {
     try {
       const registration = await navigator.serviceWorker.register("/sw.js");

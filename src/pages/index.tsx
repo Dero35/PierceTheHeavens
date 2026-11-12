@@ -12,7 +12,7 @@ type AuthMode = "login" | "signup";
 
 export default function Home() {
   const router = useRouter();
-  const { status, signIn } = useSession();
+  const { status, signIn, configured } = useSession();
   const [mode, setMode] = useState<AuthMode>("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -105,6 +105,16 @@ export default function Home() {
           </div>
 
           <form onSubmit={isLogin ? handleLogin : handleSignUp} className="flex flex-col gap-4">
+            {!configured && (
+              <div role="alert" className="flex flex-col gap-1 rounded-field bg-warning/10 px-4 py-3 text-sm text-warning">
+                <p className="font-semibold">Supabase isn&apos;t configured on this machine.</p>
+                <p className="text-fg-2">
+                  Add <code>NEXT_PUBLIC_SUPABASE_URL</code> and <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> to{" "}
+                  <code>.env.local</code> and restart <code>npm run dev</code>, or start it with{" "}
+                  <code>NEXT_PUBLIC_DEMO_MODE=1</code> to try the app with sample data.
+                </p>
+              </div>
+            )}
             {error && (
               <p role="alert" className="rounded-field bg-danger-soft px-4 py-3 text-sm font-medium text-danger">
                 {error}
@@ -158,7 +168,7 @@ export default function Home() {
               />
             )}
 
-            <Button type="submit" size="lg" block loading={isLoading} className="mt-2">
+            <Button type="submit" size="lg" block loading={isLoading} disabled={!configured} className="mt-2">
               {isLogin ? "Log in" : "Create account"}
             </Button>
           </form>

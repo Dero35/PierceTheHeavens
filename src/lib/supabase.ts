@@ -1,5 +1,8 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
+/** True when the Supabase URL and anon key are set (.env.local locally, project settings on Vercel). */
+export const isSupabaseConfigured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+
 // Singleton Supabase client for consistent session management
 let supabaseClient: SupabaseClient | null = null;
 
