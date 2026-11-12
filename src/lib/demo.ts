@@ -154,6 +154,18 @@ export const demoSource = {
     );
     return true;
   },
+  async updateWorkoutStatus(workoutId: string, status: { isCompleted?: boolean; duration?: number | null }): Promise<boolean> {
+    demoWorkouts = demoWorkouts.map((item) =>
+      item.id === workoutId
+        ? {
+            ...item,
+            isCompleted: status.isCompleted ?? item.isCompleted,
+            duration: status.duration === undefined ? item.duration : status.duration ?? undefined,
+          }
+        : item,
+    );
+    return true;
+  },
   async updateSingleExercise(workoutId: string, updated: Exercise): Promise<boolean> {
     demoWorkouts = demoWorkouts.map((item) =>
       item.id === workoutId

@@ -6,7 +6,7 @@ interface LinkifyTextProps {
 }
 
 /**
- * Component that automatically detects URLs in text and renders them as clickable green links.
+ * Component that automatically detects URLs in text and renders them as clickable links.
  * Supports all URLs including YouTube, websites, etc.
  */
 export default function LinkifyText({ text, className = '' }: LinkifyTextProps) {
@@ -27,7 +27,7 @@ export default function LinkifyText({ text, className = '' }: LinkifyTextProps) 
               href={part}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-green-400 hover:text-green-300 underline break-all"
+              className="break-all text-accent-text underline underline-offset-2"
               onClick={(e) => e.stopPropagation()}
             >
               {part}

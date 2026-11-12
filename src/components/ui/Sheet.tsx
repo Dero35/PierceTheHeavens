@@ -40,6 +40,10 @@ export interface SheetProps {
   layer?: "sheet" | "dialog";
   /** Hides the × button in the header. */
   hideClose?: boolean;
+  /** Non-scrolling area under the title (search field, filter chips). */
+  toolbar?: ReactNode;
+  /** Almost the full screen height (long pickers), instead of fitting the content. */
+  fullHeight?: boolean;
 }
 
 /**
@@ -65,6 +69,8 @@ function SheetPanel({
   dismissible = true,
   layer = "sheet",
   hideClose = false,
+  toolbar,
+  fullHeight = false,
 }: Omit<SheetProps, "open">) {
   const [closing, setClosing] = useState<ClosingMode>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -169,7 +175,7 @@ function SheetPanel({
           if (event.target === event.currentTarget && event.propertyName === "transform" && closing === "swipe") finish();
         }}
         className={[
-          `fixed ${z} flex max-h-[92dvh] flex-col bg-surface pb-safe text-fg shadow-2xl outline-none`,
+          `fixed ${z} flex ${fullHeight ? "h-[92dvh] sm:h-[80dvh]" : "max-h-[92dvh]"} flex-col bg-surface pb-safe text-fg shadow-2xl outline-none`,
           "inset-x-0 bottom-0 rounded-t-sheet border-t border-line",
           "sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-sheet sm:border sm:pb-0",
           panelAnimation,
@@ -206,6 +212,7 @@ function SheetPanel({
             </div>
           )}
         </div>
+        {toolbar && <div className="shrink-0 px-5 pb-3">{toolbar}</div>}
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5">{children}</div>
         {footer && <div className="shrink-0 border-t border-line px-5 py-3">{footer}</div>}
       </div>

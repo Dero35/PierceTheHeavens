@@ -6,10 +6,11 @@ import { RateLimiter } from './security';
 export class DatabaseService {
   private rateLimiter = new RateLimiter(60 * 1000, 50); // 50 requests per minute
 
-  // Get the current user ID from the auth service
+  // Current user ID from the session stored on the device (no extra network call;
+  // row level security still checks every query on the server)
   private async getCurrentUserId(): Promise<string | null> {
-    const user = await authService.getCurrentUser();
-    return user?.id || null;
+    const session = await authService.getSession();
+    return session?.user.id || null;
   }
 
   // Rate limiting check
@@ -278,6 +279,33 @@ export class DatabaseService {
       return true;
     } catch (error) {
       console.error('Error updating single exercise:', error);
+      return false;
+    }
+  }
+
+  // Workout status: finished / not finished, duration in minutes
+  async updateWorkoutStatus(workoutId: string, status: { isCompleted?: boolean; duration?: number | null }): Promise<boolean> {
+    try {
+      const currentUserId = await this.getCurrentUserId();
+      if (!currentUserId) {
+        console.error('No authenticated user found');
+        return false;
+      }
+
+      const changes: Record<string, unknown> = { updated_at: new Date().toISOString() };
+      if (status.isCompleted !== undefined) changes.is_completed = status.isCompleted;
+      if (status.duration !== undefined) changes.duration = status.duration;
+
+      const { error } = await this.supabase
+        .from('workouts')
+        .update(changes)
+        .eq('id', workoutId)
+        .eq('user_id', currentUserId);
+
+      if (error) throw error;
+      return true;
+    } catch (error) {
+      console.error('Error updating workout status:', error);
       return false;
     }
   }

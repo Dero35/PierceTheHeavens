@@ -1,29 +1,34 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Exercise, VaultEntry, Workout } from "../types";
 import { dbService, type DatabaseService } from "./database";
 import { DEMO_MODE, demoSource } from "./demo";
 
 type DataSource = Pick<
   DatabaseService,
-  "getWorkouts" | "getVaultEntries" | "saveWorkout" | "deleteWorkout" | "updateWorkoutProgress" | "updateSingleExercise"
+  "getWorkouts" | "getVaultEntries" | "saveWorkout" | "deleteWorkout" | "updateSingleExercise" | "updateWorkoutStatus"
 >;
 
 const source: DataSource = DEMO_MODE ? demoSource : dbService;
 
+export interface WorkoutStatus {
+  isCompleted?: boolean;
+  /** Minutes; null clears it. */
+  duration?: number | null;
+}
+
 interface AppData {
   /** False until the first load has finished. */
   loaded: boolean;
+  /** Newest first. */
   workouts: Workout[];
   vaultEntries: VaultEntry[];
   refresh: () => Promise<void>;
+  /** Create or replace a whole workout (with its exercises). */
   saveWorkout: (workout: Workout) => Promise<boolean>;
-  /** Saves several workouts one after another (paste). */
-  saveWorkouts: (workouts: Workout[]) => Promise<boolean>;
   deleteWorkout: (workoutId: string) => Promise<boolean>;
-  /** Ticked sets. Optimistic: the UI updates first, the database catches up. */
-  updateProgress: (workout: Workout) => Promise<boolean>;
-  /** Quick edit of one exercise. Optimistic too. */
+  /** One exercise (ticked sets, weight, reps…). */
   updateExercise: (workoutId: string, exercise: Exercise) => Promise<boolean>;
+  setWorkoutStatus: (workoutId: string, status: WorkoutStatus) => Promise<boolean>;
 }
 
 const DataContext = createContext<AppData | null>(null);
@@ -34,20 +39,27 @@ interface DataState {
   vaultEntries: VaultEntry[];
 }
 
-const allSetsDone = (exercises: Exercise[]) => exercises.every((item) => item.completedSets?.every(Boolean) ?? false);
+const sortNewestFirst = (workouts: Workout[]) => [...workouts].sort((a, b) => b.date.localeCompare(a.date));
 
 /**
  * Workouts and vault entries, loaded once and shared by all pages.
+ *
+ * Every change is optimistic: the screen updates at once and the database
+ * catches up in the background (gyms have bad signal). Writes to one workout
+ * run strictly one after another, so quick taps can't overwrite each other.
+ * If a write fails, the data is reloaded from the server and `false` is returned.
+ *
  * Mount it with key={userId}: a different user gets a fresh, empty store.
  */
 export function DataProvider({ userId, children }: { userId: string | null; children: ReactNode }) {
   const [state, setState] = useState<DataState>({ loaded: false, workouts: [], vaultEntries: [] });
+  const queues = useRef(new Map<string, Promise<unknown>>());
 
   useEffect(() => {
     if (!userId) return;
     let cancelled = false;
     Promise.all([source.getWorkouts(), source.getVaultEntries()]).then(([workouts, vaultEntries]) => {
-      if (!cancelled) setState({ loaded: true, workouts, vaultEntries });
+      if (!cancelled) setState({ loaded: true, workouts: sortNewestFirst(workouts), vaultEntries });
     });
     return () => {
       cancelled = true;
@@ -56,74 +68,78 @@ export function DataProvider({ userId, children }: { userId: string | null; chil
 
   const refresh = useCallback(async () => {
     const workouts = await source.getWorkouts();
-    setState((current) => ({ ...current, workouts }));
+    setState((current) => ({ ...current, workouts: sortNewestFirst(workouts) }));
+  }, []);
+
+  /** Run `task` after every earlier write to the same workout. */
+  const enqueue = useCallback(
+    (workoutId: string, task: () => Promise<boolean>) => {
+      const previous = queues.current.get(workoutId) ?? Promise.resolve();
+      const next = previous
+        .catch(() => undefined)
+        .then(task)
+        .then(async (success) => {
+          if (!success) await refresh();
+          return success;
+        });
+      queues.current.set(workoutId, next);
+      return next;
+    },
+    [refresh],
+  );
+
+  const patchWorkout = useCallback((workoutId: string, patch: (workout: Workout) => Workout) => {
+    setState((current) => ({
+      ...current,
+      workouts: current.workouts.map((item) => (item.id === workoutId ? patch(item) : item)),
+    }));
   }, []);
 
   const saveWorkout = useCallback(
-    async (workout: Workout) => {
-      const success = await source.saveWorkout(workout);
-      if (success) await refresh();
-      return success;
-    },
-    [refresh],
-  );
-
-  const saveWorkouts = useCallback(
-    async (workouts: Workout[]) => {
-      for (const workout of workouts) {
-        if (!(await source.saveWorkout(workout))) {
-          await refresh();
-          return false;
-        }
-      }
-      await refresh();
-      return true;
-    },
-    [refresh],
-  );
-
-  const deleteWorkout = useCallback(async (workoutId: string) => {
-    const success = await source.deleteWorkout(workoutId);
-    if (success) {
-      setState((current) => ({ ...current, workouts: current.workouts.filter((item) => item.id !== workoutId) }));
-    }
-    return success;
-  }, []);
-
-  const updateProgress = useCallback(
-    async (updated: Workout) => {
-      const next = { ...updated, isCompleted: allSetsDone(updated.exercises) };
+    (workout: Workout) => {
       setState((current) => ({
         ...current,
-        workouts: current.workouts.map((item) => (item.id === next.id ? next : item)),
+        workouts: sortNewestFirst([...current.workouts.filter((item) => item.id !== workout.id), workout]),
       }));
-      const success = await source.updateWorkoutProgress(updated.id, updated.exercises);
-      if (!success) await refresh();
-      return success;
+      return enqueue(workout.id, () => source.saveWorkout(workout));
     },
-    [refresh],
+    [enqueue],
+  );
+
+  const deleteWorkout = useCallback(
+    (workoutId: string) => {
+      setState((current) => ({ ...current, workouts: current.workouts.filter((item) => item.id !== workoutId) }));
+      return enqueue(workoutId, () => source.deleteWorkout(workoutId));
+    },
+    [enqueue],
   );
 
   const updateExercise = useCallback(
-    async (workoutId: string, exercise: Exercise) => {
-      setState((current) => ({
-        ...current,
-        workouts: current.workouts.map((item) =>
-          item.id === workoutId
-            ? { ...item, exercises: item.exercises.map((existing) => (existing.id === exercise.id ? exercise : existing)) }
-            : item,
-        ),
+    (workoutId: string, exercise: Exercise) => {
+      patchWorkout(workoutId, (workout) => ({
+        ...workout,
+        exercises: workout.exercises.map((item) => (item.id === exercise.id ? exercise : item)),
       }));
-      const success = await source.updateSingleExercise(workoutId, exercise);
-      if (!success) await refresh();
-      return success;
+      return enqueue(workoutId, () => source.updateSingleExercise(workoutId, exercise));
     },
-    [refresh],
+    [enqueue, patchWorkout],
+  );
+
+  const setWorkoutStatus = useCallback(
+    (workoutId: string, status: WorkoutStatus) => {
+      patchWorkout(workoutId, (workout) => ({
+        ...workout,
+        isCompleted: status.isCompleted ?? workout.isCompleted,
+        duration: status.duration === undefined ? workout.duration : status.duration ?? undefined,
+      }));
+      return enqueue(workoutId, () => source.updateWorkoutStatus(workoutId, status));
+    },
+    [enqueue, patchWorkout],
   );
 
   const value = useMemo<AppData>(
-    () => ({ ...state, refresh, saveWorkout, saveWorkouts, deleteWorkout, updateProgress, updateExercise }),
-    [state, refresh, saveWorkout, saveWorkouts, deleteWorkout, updateProgress, updateExercise],
+    () => ({ ...state, refresh, saveWorkout, deleteWorkout, updateExercise, setWorkoutStatus }),
+    [state, refresh, saveWorkout, deleteWorkout, updateExercise, setWorkoutStatus],
   );
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;

@@ -27,18 +27,6 @@ export type User = {
   createdAt: string;
 };
 
-export type AuthState = {
-  user: User | null;
-  isAuthenticated: boolean;
-};
-
-// New types for workout copying
-export type ClipboardData = {
-  type: 'single' | 'multiple';
-  workouts: Workout[];
-  copiedAt: string;
-};
-
 // Vault types for knowledge storage
 export type VaultEntry = {
   id: string;
